@@ -1,0 +1,83 @@
+{
+  "case_label": "SMALL_TEST_NOT_A_DESIGNED_SOL",
+  "geometry": {
+    "binary_pattern": "1011",
+    "cell_width_nm": 200.0,
+    "ring_height_nm": 150.0,
+    "substrate_thickness_nm": 400.0,
+    "substrate_radius_nm": 2400.0
+  },
+  "materials": {
+    "ring_n": 2.0,
+    "ring_k": 0.0,
+    "substrate_n": 1.5,
+    "substrate_k": 0.0,
+    "incident_n": 1.0,
+    "exit_n": 1.0
+  },
+  "illumination": {
+    "wavelength_nm": 633.0,
+    "direction": "+z",
+    "amplitude_V_per_m": 1.0,
+    "polarization": "x",
+    "beam_type": "projected_gaussian_spectrum",
+    "waist_radius_nm": 750.0,
+    "waist_z_nm": -400.0,
+    "quadrature_order": 24,
+    "spectrum_tail_amplitude": 1e-09,
+    "max_sin_theta": 0.98
+  },
+  "simulation": {
+    "radial_air_extension_nm": 600.0,
+    "input_air_nm": 600.0,
+    "output_air_nm": 1000.0,
+    "pml_thickness_nm": 500.0,
+    "pml_layers": 8,
+    "extraction_z_nm": 300.0,
+    "extraction_radius_nm": 2850.0,
+    "nearfield_step_nm": 15.0,
+    "elements_per_wavelength": 8.0,
+    "min_feature_elements": 4.0,
+    "mesh_scale": 0.5,
+    "solver": "PARDISO",
+    "cores": 2,
+    "comsol_version": "6.4",
+    "session": "client-server",
+    "map_step_nm": 35.0
+  },
+  "propagation": {
+    "z_min_nm": 350.0,
+    "z_max_nm": 3500.0,
+    "z_step_nm": 75.0,
+    "observation_half_width_nm": 1300.0,
+    "grid_size": 256,
+    "grid_step_nm": 23.0,
+    "zero_padding_factor": 4,
+    "evanescent": "decay",
+    "directions": "forward",
+    "edge_taper_fraction": 0.08,
+    "signal_radius_nm": 300.0,
+    "background_inner_radius_nm": 700.0,
+    "background_outer_radius_nm": 1200.0,
+    "focus_min_enhancement": 1.15,
+    "focus_min_prominence": 0.05,
+    "focus_axis_dominance": 0.9
+  },
+  "validation": {
+    "observation_z_nm": [
+      450.0,
+      650.0,
+      850.0
+    ],
+    "power_relative_tolerance": 0.01,
+    "field_relative_tolerance": 0.05,
+    "intensity_relative_tolerance": 0.05,
+    "focus_relative_tolerance": 0.02,
+    "fwhm_relative_tolerance": 0.05,
+    "sidelobe_relative_tolerance": 0.1,
+    "mesh_refinement_scale": 0.8,
+    "pml_thickness_scale": 1.3,
+    "domain_radius_scale": 1.15,
+    "extraction_shift_nm": 60.0
+  }
+}
