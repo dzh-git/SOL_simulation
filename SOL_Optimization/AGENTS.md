@@ -1,5 +1,7 @@
 # Periodic substrate SOL implementation rules
 
+最新12/6：[同场双分解、原MPH逐阶积分与极化电流复核](docs/MODAL_CURRENT_DIAGNOSTICS.md)已完成，无新FEM求解。128网格原源审计仍失败，纯E非零TM残差约0.01%仅作诊断；11阶积分仍见E/H不一致，不代替全谱验收。独立RCWA复现中央九位电流变化的TE27.4747%、TM13.7129% E0贡献；这不是自洽全局耦合求解器。先复现这些诊断，再在高内存机器固定界面块网格做参考；不扩失败局部库或正式优化。
+
 - Begin with AGENT_START_HERE.md, docs/task_specification.md, PROJECT_STATUS.json, the chosen configs profile, README.md and docs/DEVELOPMENT_LOG.md. These confirmed parameters supersede historical parent-project inputs. AGENT_PROMPT.txt is the portable task brief.
 - Latest dimensional/depth diagnostics: read docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md. A y-invariant nonuniform strip passes specific field cross-checks using diagnostic extruded3d swept mesh,2D TM and independent RCWA, but128-grid incident audits fail at two air planes, so the complete benchmark remains unaccepted; this does not validate radial curvature or local stitching. Disk depth250/500/1000nm and deeper planes still fail full-field0.5%; do not repeat unchanged. New2D TE source audit fails. extruded3d requires periodic_ports, no uniform override, and cannot be used as a radial source.
 - All software modules are implemented. Uniform nonzero3D controls are repaired; nonuniform3D precision and K1/K2/K4 locality remain failed/incomplete. Source-code completion does not authorize production optimization. Use tools/run_small_comsol_case.py for individual bounded API/baseline checks; run.py configure is the design-parameter interface and run.py propagate works independently from saved3D source fields.

@@ -17,7 +17,7 @@ def render(root,status):
     m=status['measured']
     text='''# SOL 项目简明交付报告
 
-2026-12-05，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**当前物理近似未通过验收，没有正式优化SOL或经验证的350μm焦点。**
+2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**当前物理近似未通过验收，没有正式优化SOL或经验证的350μm焦点。**
 
 正式配置：160μm方形周期，405nm均匀x偏振平面波从空气向下入射；150nm GaN浮雕，100nm径向编码至方形角部（1132位）；GaN n=2.544217266837、κ=0。焦深350μm从衬底上表面量起。COMSOL只求近场，Python在均匀GaN半空间传播，忽略背面反射。小验证周期/目标盘/深度与正式器件不同。
 
@@ -33,6 +33,16 @@ def render(root,status):
 
 '''
     text+=f"完整新项目测试：**{status['source_tests_passed']}项通过**。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。\n\n"
+    modal=status.get('modal_current_diagnostics')
+    if modal:
+        text+='''## 最新：原解双分解、逐阶积分与电流分区复核
+
+没有新增FEM求解。同一128网格条带空气场原E/H源审计为0.5432/0.3005/0.9101%，纯E非零TM分解为0.0108/0.0122/0.0104%。原MPH的11阶CutPlane积分仍显示E/H与纯E不一致，积分阶8/16/24稳定；原文件hash未变。有限阶积分和纯E诊断均不替代完整0.5%源门槛。圆盘深处约1.6%的非零谱范数平台分散于多个衍射级，不能仅靠移深提取面消除。
+
+独立RCWA241/321复现中央九位电流变化的场贡献：TE27.4747%、TM13.7129% E0；两结构完整总场差32.2113%/11.6238%。源分区相干闭合，说明块响应必须随全局激励更新。新增的是已知电流诊断，不是自洽耦合替代器。非均匀三维、局部模型、正式数据库/优化和350μm焦点继续未验收。
+
+'''
+        text+=f"[详细方法、数值和复现命令](docs/MODAL_CURRENT_DIAGNOSTICS.md) · [实际图表]({modal['summary_directory']}/report.html)\n\n"
     depth=status.get('dimensional_depth_diagnostics')
     if depth:
         text+='''## 最新：二维等价与衬底加深已实际验证
@@ -129,6 +139,7 @@ def render(root,status):
             parts.append('<p>'+value+'</p>')
     latest=f'<img src="{repair["summary_directory"]}/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准">' if repair else ''
     if depth:latest=f'<img src="{depth["summary_directory"]}/comparison.png" alt="二维等价与衬底深度实际对照">'+latest
+    if modal:latest=f'<img src="{modal["summary_directory"]}/diagnostics.png" alt="保存场的双分解与圆盘频谱平台">'+latest
     parts.append(latest+'<img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>')
     (root/'RESULTS_REPORT.html').write_text('\n'.join(parts),encoding='utf8')
 

@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SOL交付报告</title><style>body{max-width:1100px;margin:28px auto;padding:18px;font:16px/1.6 system-ui}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:7px}img{max-width:100%}</style>
 <h1>SOL 项目简明交付报告</h1>
-<p>2026-12-05，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。当前物理近似未通过验收，没有正式优化SOL或经验证的350μm焦点。</p>
+<p>2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。当前物理近似未通过验收，没有正式优化SOL或经验证的350μm焦点。</p>
 <p>正式配置：160μm方形周期，405nm均匀x偏振平面波从空气向下入射；150nm GaN浮雕，100nm径向编码至方形角部（1132位）；GaN n=2.544217266837、κ=0。焦深350μm从衬底上表面量起。COMSOL只求近场，Python在均匀GaN半空间传播，忽略背面反射。小验证周期/目标盘/深度与正式器件不同。</p>
 <h2>已完成的软件</h2>
 <table>
@@ -11,7 +11,11 @@
 <tr><td>优化</td><td>DBS、SA、GA、BPSO、NSGA-II、随机种子/恢复/去重；独立测试通过，真实正式优化受失败物理关口阻止</td></tr>
 <tr><td>参数与交付</td><td>configure命令和JSON、可改焦深/材料/位宽/高度/波长/周期、CLI/批处理、机器预检、接手流程与提示词</td></tr>
 </table>
-<p>完整新项目测试：178项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
+<p>完整新项目测试：192项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
+<h2>最新：原解双分解、逐阶积分与电流分区复核</h2>
+<p>没有新增FEM求解。同一128网格条带空气场原E/H源审计为0.5432/0.3005/0.9101%，纯E非零TM分解为0.0108/0.0122/0.0104%。原MPH的11阶CutPlane积分仍显示E/H与纯E不一致，积分阶8/16/24稳定；原文件hash未变。有限阶积分和纯E诊断均不替代完整0.5%源门槛。圆盘深处约1.6%的非零谱范数平台分散于多个衍射级，不能仅靠移深提取面消除。</p>
+<p>独立RCWA241/321复现中央九位电流变化的场贡献：TE27.4747%、TM13.7129% E0；两结构完整总场差32.2113%/11.6238%。源分区相干闭合，说明块响应必须随全局激励更新。新增的是已知电流诊断，不是自洽耦合替代器。非均匀三维、局部模型、正式数据库/优化和350μm焦点继续未验收。</p>
+<p><a href="docs/MODAL_CURRENT_DIAGNOSTICS.md">详细方法、数值和复现命令</a> · <a href="results/modal_consistency_20261206_001103_158e908d/report.html">实际图表</a></p>
 <h2>最新：二维等价与衬底加深已实际验证</h2>
 <p>200nm周期/50nm条带沿y挤出，三维二阶扫掠加密后，100→175nm完整复场传播E/H误差0.0832%/0.1060%，与二维TM和独立RCWA对照均低于0.5%；闭合功率通过，含非零传播衍射级。但追加128网格源审计在两个空气面为0.543%/0.910%，失败；完整条带基准仍未验收。场对照只覆盖平移不变条带，不能代替源采样收敛、圆环曲率或局部模型。</p>
 <p>圆盘保持原二阶与绝对网格尺寸规则，衬底加深250/500/1000nm，固定100→175nm误差E1.760/1.547/1.610%、H2.137/1.945/2.082%；同解深移源面仍未过0.5%。自动重网格使域深差异不能唯一归因于底部端口。新二维TE实际源仍失败，未用于签发响应库验收。没有继续扩大本机模型或正式优化。</p>
@@ -64,4 +68,4 @@
 <p>- <a href="results/small_K_sweep_20261205_092428_4c12020a/results.json">新增K2/K4记录</a></p>
 <p>- <a href="results/single_small_case_20261205_094222_5fea360a/simulation_summary.json">单模型入口与3D空白验收</a></p>
 <p>- <a href="results/propagate_20261205_094728_e4f05fdf/propagation_report.html">独立近场传播示例</a></p>
-<img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>
+<img src="results/modal_consistency_20261206_001103_158e908d/diagnostics.png" alt="保存场的双分解与圆盘频谱平台"><img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>

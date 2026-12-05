@@ -1,3 +1,5 @@
+最新12/6：docs/MODAL_CURRENT_DIAGNOSTICS.md已完成，无新FEM求解。128网格原源审计仍失败，纯E非零TM残差约0.01%仅作诊断；11阶积分仍见E/H不一致，不代替全谱验收。独立RCWA复现中央九位电流变化的TE27.4747%、TM13.7129% E0贡献；这不是自洽全局耦合求解器。先复现这些诊断，再在高内存机器固定界面块网格做参考；不扩失败局部库或正式优化。
+
 请接手本目录完整SOL项目。先读AGENTS.md、AGENT_START_HERE.md、docs/task_specification.md、PROJECT_STATUS.json、README.md、RESULTS_REPORT.html、docs/NONZERO3D_REPAIR.md和开发日志。先校验包内DELIVERY_MANIFEST.json、依赖与新机器资源，不重新询问已确认参数。物理为160um方形周期、100nm径向编码、150nm GaN浮雕、405nm均匀x偏振从空气向-z入射、GaN半空间内部350um焦深从z0量起；n2.544217266837/kappa0，忽略背面反射。所有FEM只用Python mph/Java client-server，禁止MATLAB/GUI或许可证/DLL修改。
 
 最新结果：原0.2/0.3um均匀非零三维基准已修复，E约0.000080%、H0.1267%、实际第二面传播约0.0639%，实际入射与闭合功率均过0.5%。原链路实际入射复幅/功率不符设定，使用全场周期端口、正确Pin/z0相位和完整传播级替换。新配置显式reference3d_excitation=periodic_ports，历史缺字段文件保持scattered_legacy解释，协议3不继承旧门槛。先复现configs/nonzero3d_uniform_0p2_control.json的11和nonzero3d_uniform_control.json的111；uniform_swept仅全零/全一，不用于环形图案。

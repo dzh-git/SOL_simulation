@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-05 Asia/Shanghai",
+  "date": "2026-12-06 Asia/Shanghai",
   "software_scope": "complete_with_bounded_validation_findings",
   "production_authorized": false,
   "physics_acceptance": "uniform_nonzero3d_repaired; nonuniform3d_and_locality_failed_or_incomplete",
-  "source_tests_passed": 178,
+  "source_tests_passed": 192,
   "database_directories": [
     "database_local"
   ],
@@ -81,6 +81,8 @@
     "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
   },
   "next_agent_tasks": [
+    "Read docs/MODAL_CURRENT_DIAGNOSTICS.md. Reproduce retained-field dual TM splits and native selected-order projection. Resolve full-spectrum E/H inconsistency without substituting the E-only diagnostic for the 0.5% source gate.",
+    "Known-current RCWA partition reproduces central9 response changes (TE27.4747%, TM13.7129% E0). Build self-consistent block/global coupling, first validate original A/B and held-out strips. Existing partition tool is a diagnostic, not that solver.",
     "Reproduce repaired0.2/0.3um uniform full-field periodic-port controls from docs/NONZERO3D_REPAIR.md; preserve actual incident E/H audits and protocol3.",
     "On higher-RAM machine only: validate third-order standard-mesh patterned3D, then refine mesh and port buffer at fixed source/reference planes; current second-order patterned case fails and local high-order attempts were stopped.",
     "Resolve periodic matching for tangential seam geometries before claiming real square SOL applicability; never apply uniform_swept to nonuniform rings.",
@@ -145,7 +147,13 @@
     "results/rcwa_reference_20261205_222656_7ef49172",
     "results/dimensional_depth_extract_20261205_224841_b7428e9f",
     "results/dimensional_depth_extract_20261205_224919_4b8992b7",
-    "results/dimensional_depth_summary_20261205_225238_d5043edb"
+    "results/dimensional_depth_summary_20261205_225238_d5043edb",
+    "results/modal_consistency_20261205_235351_b29f6bf2",
+    "results/native_modal_projection_20261205_235532_165757d3",
+    "results/modal_consistency_20261206_000319_ef59d854",
+    "results/polarization_partition_20261206_000217_d994e78e",
+    "results/modal_consistency_20261206_000727_d66e241b",
+    "results/modal_consistency_20261206_001103_158e908d"
   ],
   "entrypoints": {
     "parameters": "python run.py configure --help",
@@ -589,5 +597,31 @@
       0.0012164294302382246
     ],
     "strip_source_sampling_converged": false
+  },
+  "modal_current_diagnostics": {
+    "date": "2026-12-06 Asia/Shanghai",
+    "report": "docs/MODAL_CURRENT_DIAGNOSTICS.md",
+    "summary_directory": "results/modal_consistency_20261206_001103_158e908d",
+    "native_projection_directory": "results/native_modal_projection_20261205_235532_165757d3",
+    "polarization_partition_directory": "results/polarization_partition_20261206_000217_d994e78e",
+    "new_FEM_solves": 0,
+    "production_authorized": false,
+    "full_benchmark_accepted": false,
+    "strip_Eonly_nonzero_TM_n128": [
+      0.0001076064620706121,
+      0.00012228142241195057,
+      0.00010357857735995592
+    ],
+    "native_selected_orders_not_full_spectrum": true,
+    "native_model_unchanged": true,
+    "native_peak_rss_bytes": 4170981376,
+    "native_min_system_free_bytes": 3322097664,
+    "RCWA_central9_TE_TM_E_contribution_over_E0": [
+      0.2747471456183031,
+      0.137128563133037
+    ],
+    "RCWA_241_to321_max_change_percentage_points": 0.001596849067470041,
+    "self_consistent_global_coupling_implemented": false,
+    "review": "Independent read-only review; physical-width bug reproduced RED and fixed GREEN; request-construction regression also passed; no remaining important findings."
   }
 }
