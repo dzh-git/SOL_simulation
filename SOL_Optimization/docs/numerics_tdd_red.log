@@ -1,0 +1,129 @@
+FFFFFFFFFFFFFFFFFFFFFFFFF                                                [100%]
+================================== FAILURES ===================================
+_ test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TE-shape0] _
+tests\test_periodic.py:44: in test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields
+    propagator = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+_ test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TE-shape1] _
+tests\test_periodic.py:44: in test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields
+    propagator = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+_ test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TM-shape0] _
+tests\test_periodic.py:44: in test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields
+    propagator = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+_ test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TM-shape1] _
+tests\test_periodic.py:44: in test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields
+    propagator = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+_________ test_total_e_h_separates_upward_and_downward_coherent_waves _________
+tests\test_periodic.py:56: in test_total_e_h_separates_upward_and_downward_coherent_waves
+    propagator = periodic.PeriodicPropagator(Ed+Eu, Hd+Hu, args[0], LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+___________ test_evanescent_outgoing_wave_decays_instead_of_growing ___________
+tests\test_periodic.py:67: in test_evanescent_outgoing_wave_decays_instead_of_growing
+    prop = periodic.PeriodicPropagator(E, H, .3e-6, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+________ test_passive_complex_index_attenuates_and_preserves_impedance ________
+tests\test_periodic.py:76: in test_passive_complex_index_attenuates_and_preserves_impedance
+    actual_e, actual_h = periodic.PeriodicPropagator(E, H, 2e-6, LAMBDA, index).fields(.5e-6)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+___ test_czt_uniform_roi_agrees_with_independent_small_discrete_sum[shape0] ___
+tests\test_periodic.py:103: in test_czt_uniform_roi_agrees_with_independent_small_discrete_sum
+    prop = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+___ test_czt_uniform_roi_agrees_with_independent_small_discrete_sum[shape1] ___
+tests\test_periodic.py:103: in test_czt_uniform_roi_agrees_with_independent_small_discrete_sum
+    prop = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+_________ test_positive_spectral_compensation_focuses_at_fixed_depth __________
+tests\test_periodic.py:125: in test_positive_spectral_compensation_focuses_at_fixed_depth
+    e, _ = periodic.PeriodicPropagator(E, H, period, LAMBDA, N_GAN).fields(depth, [0.], [0.])
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+________ test_grazing_mode_is_explicitly_reported_not_divided_by_zero _________
+tests\test_periodic.py:134: in test_grazing_mode_is_explicitly_reported_not_divided_by_zero
+    prop = periodic.PeriodicPropagator(E, H, LAMBDA, LAMBDA, 1.)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+____________ test_invalid_depth_and_nonuniform_target_are_rejected ____________
+tests\test_periodic.py:142: in test_invalid_depth_and_nonuniform_target_are_rejected
+    prop = periodic.PeriodicPropagator(E, H, 2e-6, LAMBDA, N_GAN)
+E   AttributeError: module 'solopt.propagation.periodic' has no attribute 'PeriodicPropagator'
+______ test_exact_circle_pixel_intersection_sums_to_area_on_coarse_grid _______
+tests\test_power.py:15: in test_exact_circle_pixel_intersection_sums_to_area_on_coarse_grid
+    w = power.disk_weights(x, y, radius)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'disk_weights'
+______________ test_four_pixels_each_cover_one_quarter_of_circle ______________
+tests\test_power.py:26: in test_four_pixels_each_cover_one_quarter_of_circle
+    w = power.disk_weights(x, y, radius)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'disk_weights'
+__ test_uniform_interface_analytic_transmission_and_fixed_incident_disk_eta ___
+tests\test_power.py:39: in test_uniform_interface_analytic_transmission_and_fixed_incident_disk_eta
+    assert power.periodic_plane_power(E, H, period)/pin == pytest.approx(transmission)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'periodic_plane_power'
+__________ test_upward_local_energy_is_negative_and_is_never_clipped __________
+tests\test_power.py:53: in test_upward_local_energy_is_negative_and_is_never_clipped
+    assert np.all(power.downward_poynting(E, H) < 0)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'downward_poynting'
+_________________ test_e_h_interference_is_retained_in_power __________________
+tests\test_power.py:63: in test_e_h_interference_is_retained_in_power
+    np.testing.assert_allclose(power.downward_poynting(E, H), expected)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'downward_poynting'
+__________ test_invalid_power_grid_and_incomplete_disk_are_rejected ___________
+tests\test_power.py:68: in test_invalid_power_grid_and_incomplete_disk_are_rejected
+    power.disk_weights([0., 1., 3.], [0., 1.], 1.)
+E   AttributeError: module 'solopt.objectives.power' has no attribute 'disk_weights'
+__ test_square_corner_cell_count_and_positive_path_compensation_with_offset ___
+tests\test_fresnel.py:19: in test_square_corner_cell_count_and_positive_path_compensation_with_offset
+    result = fresnel.fresnel_pattern(period, dr, wavelength, n, depth, offset, .1)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+_________ test_production_square_has_1132_bits_and_partial_last_cell __________
+tests\test_fresnel.py:24: in test_production_square_has_1132_bits_and_partial_last_cell
+    pattern = fresnel.fresnel_pattern(160e-6, 100e-9, 405e-9, 2.544217266837, 350e-6)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+___________ test_invalid_fresnel_parameters_are_rejected[changes0] ____________
+tests\test_fresnel.py:36: in test_invalid_fresnel_parameters_are_rejected
+    fresnel.fresnel_pattern(**params)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+___________ test_invalid_fresnel_parameters_are_rejected[changes1] ____________
+tests\test_fresnel.py:36: in test_invalid_fresnel_parameters_are_rejected
+    fresnel.fresnel_pattern(**params)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+___________ test_invalid_fresnel_parameters_are_rejected[changes2] ____________
+tests\test_fresnel.py:36: in test_invalid_fresnel_parameters_are_rejected
+    fresnel.fresnel_pattern(**params)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+___________ test_invalid_fresnel_parameters_are_rejected[changes3] ____________
+tests\test_fresnel.py:36: in test_invalid_fresnel_parameters_are_rejected
+    fresnel.fresnel_pattern(**params)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+___________ test_invalid_fresnel_parameters_are_rejected[changes4] ____________
+tests\test_fresnel.py:36: in test_invalid_fresnel_parameters_are_rejected
+    fresnel.fresnel_pattern(**params)
+E   AttributeError: module 'solopt.initialization.fresnel' has no attribute 'fresnel_pattern'
+=========================== short test summary info ===========================
+FAILED tests\test_periodic.py::test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TE-shape0]
+FAILED tests\test_periodic.py::test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TE-shape1]
+FAILED tests\test_periodic.py::test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TM-shape0]
+FAILED tests\test_periodic.py::test_integer_oblique_wave_keeps_e_h_phase_and_longitudinal_fields[TM-shape1]
+FAILED tests\test_periodic.py::test_total_e_h_separates_upward_and_downward_coherent_waves
+FAILED tests\test_periodic.py::test_evanescent_outgoing_wave_decays_instead_of_growing
+FAILED tests\test_periodic.py::test_passive_complex_index_attenuates_and_preserves_impedance
+FAILED tests\test_periodic.py::test_czt_uniform_roi_agrees_with_independent_small_discrete_sum[shape0]
+FAILED tests\test_periodic.py::test_czt_uniform_roi_agrees_with_independent_small_discrete_sum[shape1]
+FAILED tests\test_periodic.py::test_positive_spectral_compensation_focuses_at_fixed_depth
+FAILED tests\test_periodic.py::test_grazing_mode_is_explicitly_reported_not_divided_by_zero
+FAILED tests\test_periodic.py::test_invalid_depth_and_nonuniform_target_are_rejected
+FAILED tests\test_power.py::test_exact_circle_pixel_intersection_sums_to_area_on_coarse_grid
+FAILED tests\test_power.py::test_four_pixels_each_cover_one_quarter_of_circle
+FAILED tests\test_power.py::test_uniform_interface_analytic_transmission_and_fixed_incident_disk_eta
+FAILED tests\test_power.py::test_upward_local_energy_is_negative_and_is_never_clipped
+FAILED tests\test_power.py::test_e_h_interference_is_retained_in_power - Attr...
+FAILED tests\test_power.py::test_invalid_power_grid_and_incomplete_disk_are_rejected
+FAILED tests\test_fresnel.py::test_square_corner_cell_count_and_positive_path_compensation_with_offset
+FAILED tests\test_fresnel.py::test_production_square_has_1132_bits_and_partial_last_cell
+FAILED tests\test_fresnel.py::test_invalid_fresnel_parameters_are_rejected[changes0]
+FAILED tests\test_fresnel.py::test_invalid_fresnel_parameters_are_rejected[changes1]
+FAILED tests\test_fresnel.py::test_invalid_fresnel_parameters_are_rejected[changes2]
+FAILED tests\test_fresnel.py::test_invalid_fresnel_parameters_are_rejected[changes3]
+FAILED tests\test_fresnel.py::test_invalid_fresnel_parameters_are_rejected[changes4]
+25 failed in 0.76s

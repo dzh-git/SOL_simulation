@@ -1,0 +1,24 @@
+# Periodic substrate SOL implementation rules
+
+- Begin with AGENT_START_HERE.md, docs/task_specification.md, PROJECT_STATUS.json, the chosen configs profile, README.md and docs/DEVELOPMENT_LOG.md. These confirmed parameters supersede historical parent-project inputs. AGENT_PROMPT.txt is the portable task brief.
+- Latest dimensional/depth diagnostics: read docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md. A y-invariant nonuniform strip passes specific field cross-checks using diagnostic extruded3d swept mesh,2D TM and independent RCWA, but128-grid incident audits fail at two air planes, so the complete benchmark remains unaccepted; this does not validate radial curvature or local stitching. Disk depth250/500/1000nm and deeper planes still fail full-field0.5%; do not repeat unchanged. New2D TE source audit fails. extruded3d requires periodic_ports, no uniform override, and cannot be used as a radial source.
+- All software modules are implemented. Uniform nonzero3D controls are repaired; nonuniform3D precision and K1/K2/K4 locality remain failed/incomplete. Source-code completion does not authorize production optimization. Use tools/run_small_comsol_case.py for individual bounded API/baseline checks; run.py configure is the design-parameter interface and run.py propagate works independently from saved3D source fields.
+
+- Latest repair supersedes historical uniform failures: read docs/NONZERO3D_REPAIR.md. The0.2/0.3um uniformly covered controls pass0.5% using full-field periodic ports and independent actual incoming E/H checks. Nonuniform3D remains unaccepted and higher-order local runs hit RAM limits; do not repeat them on this computer. uniform_swept is restricted to all-zero/all-one controls. Keep full propagating diffraction orders, input power and global phase; preserve legacy scattered snapshots. Validation protocol3 invalidates old gates. Locality still fails and production remains blocked.
+
+- The latest user physics is normal uniform illumination from air toward -z, square periodic G2 cells, and focusing inside GaN. z=0 is the substrate top/relief bottom. Propagation depth d=-z.
+- Use mph and the COMSOL Java API for all FEM modeling/solving/extraction. No MATLAB, GUI, or fabricated solver output.
+- This version uses homogeneous outgoing GaN below the near-field plane and omits backside reflection. Do not restore the old400nm film as the350um focusing medium.
+- Keep exp(+i omega t), passive n-i*kappa, downward exp(-i beta d). Native2D coordinates map to physical(r,z,-phi); full3D is Cartesian. Cartesian/planar solvers are not m=0 substitutes. Any axisymmetric solver must retain coherent half-amplitude m=+1/-1.
+- Default to the small local-validation profile. Do not run production160um FEM or exhaustive large-window databases on this computer.
+- Strip studies use a fixed-width periodic supercell and top/bottom PML. The lateral-PML/in-plane-background combination failed actual baseline tests and is not an accepted backend.
+- Preserve immutable snapshots, solved .mph files, full complex E/H, failed jobs, measured side flux, absorption source and closed balance. Zero bits retain the entire substrate.
+- The database contains central spatially sampled TE/TM E/H, not scalar t0/t1. Missing data is unavailable, never a fabricated field or penalty.
+- Gate production on actual background/numerical/locality/reconstruction evidence with matching response and geometry signatures. Limited local scope never authorizes production. Failed tolerances are findings, not invitations to weaken targets.
+- A periodic seam is a two-cell/four-cell connection; rotating planar responses is an approximation requiring3D comparison. Sampling/CZT/cache accuracy does not validate that approximation.
+- Power is negative physical Sz, .5Re(E cross H*) dot(-z), integrated with true area. Fixed-plane disk power exists without a valid focus; do not invent focus/FWHM.
+- Use fresh directories except explicit resume, preserve original solver snapshots, and invalidate target caches when focal depth changes. Material changes require new response signatures.
+- Run Python tests plus real limited solver validation and inspect figures/reports. Update the project documentation and parent DEVELOPMENT_LOG.md with failures and limitations.
+
+
+最新密采样补充：条带三维与二维TM/RCWA场对照通过，但同一MPH的128网格空气面源审计z225/275/350nm为0.543/0.301/0.910%，两个面失败，完整条带基准仍未验收。128网格传播E/H0.0869/0.1216%仍过0.5%。不要把64网格源审计通过当作采样收敛。先查非零倏逝级中的有限元导数/插值残差；零阶源幅相与功率误差很小，与旧零阶照明错误区分。新提取用tools/check_dimensional_depth.py --source-job <实际attempt目录> --dense-grid，不增加FEM求解。详见docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md。

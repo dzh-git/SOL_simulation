@@ -11,6 +11,19 @@ from scipy.constants import c, mu_0
 from illumination import outgoing_kz
 
 
+def check_array_memory(size,padding=1,kind='FFT'):
+    """Reject impossible dense-grid allocations before constructing arrays."""
+    import psutil
+    count=(int(size)*int(padding))**2
+    # Complex spectra, direction buffers, transforms, wavevectors and work arrays.
+    estimated=count*(32 if kind=='FFT' else 16)*np.dtype(complex).itemsize
+    available=psutil.virtual_memory().available
+    if estimated>available*.7:
+        raise MemoryError(f'{kind} grid requires about {estimated/1e9:.2f} GB of array working memory; '
+                          f'available allocation budget is {available*.7/1e9:.2f} GB. Use bounded-memory Hankel or a smaller display grid.')
+    return {'array_working_memory_estimate_bytes':estimated,'available_ram_bytes':available}
+
+
 def reconstruct(data, x, y, taper_fraction=0.):
     X,Y=np.meshgrid(x,y,indexing='xy')
     radius,phi=np.hypot(X,Y),np.arctan2(Y,X)
@@ -57,6 +70,7 @@ class VectorASM:
         if not np.all(np.isfinite(E)) or not np.all(np.isfinite(H)):
             raise ValueError('Non-finite input fields')
         self.original_size=E.shape[-1]
+        check_array_memory(self.original_size,padding)
         self.size=self.original_size*padding
         self.dx,self.wavelength,self.n=dx,wavelength,n
         self.offset=(self.size-self.original_size)//2
@@ -116,15 +130,28 @@ class VectorASM:
         return ifft(ef),ifft(hf)
 
 
+def propagation_z_grid(cfg):
+    """Requested absolute scan planes, without stepping beyond the upper bound."""
+    p=cfg['propagation']
+    start,stop,step=(p[k] for k in ('z_min_nm','z_max_nm','z_step_nm'))
+    tolerance=32*np.finfo(float).eps*max(abs(start),abs(stop),step)
+    z=np.arange(start,stop+step,step)
+    return np.minimum(z[z<=stop+tolerance],stop)*1e-9
+
+
 def propagate_run(out,cfg):
+    if cfg['propagation'].get('method','fft')=='hankel':
+        from vector_hankel import propagate_run as hankel_run
+        return hankel_run(out,cfg)
     out=Path(out)
     with np.load(out/'near_field.npz',allow_pickle=False) as f:
         data={k:f[k] for k in f.files}
     p=cfg['propagation']; s=cfg['simulation']; N=p['grid_size']
+    check_array_memory(N,p['zero_padding_factor'])
     axis=(np.arange(N)-N//2)*p['grid_step_nm']*1e-9
     E,H=reconstruct(data,axis,axis,p['edge_taper_fraction'])
     asm=VectorASM(E,H,p['grid_step_nm']*1e-9,cfg['illumination']['wavelength_nm']*1e-9,cfg['materials']['exit_n'],p['zero_padding_factor'])
-    z=np.arange(p['z_min_nm'],p['z_max_nm']+p['z_step_nm']*0.1,p['z_step_nm'])*1e-9
+    z=propagation_z_grid(cfg)
     xz,yz,longitudinal,axis_values,plane_peaks,power=[],[],[],[],[],[]
     for zi in z:
         ep,hp=asm.propagate(zi-s['extraction_z_nm']*1e-9,p['evanescent'],p['directions'])

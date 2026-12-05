@@ -1,0 +1,9 @@
+# Tested together on Python3.12.4 / Windows / COMSOL6.4.0.293.
+mph==1.4.0
+JPype1==1.8.0
+numpy==1.26.4
+scipy==1.13.1
+matplotlib==3.8.4
+h5py==3.11.0
+psutil==5.9.0
+pytest==7.4.4

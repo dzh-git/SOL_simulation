@@ -15,9 +15,23 @@ def solve_modes(model,cfg,out,export=True):
         for child in sol.feature().tags():
             if str(sol.feature(child).getType())=='Stationary':
                 station=sol.feature(child)
+                if cfg['simulation'].get('constraint_elimination','auto')=='sparse':
+                    advanced=[str(st) for st in station.feature().tags()
+                              if str(station.feature(st).getType())=='Advanced']
+                    if not advanced:
+                        tag='constraint_sparse'
+                        station.create(tag,'Advanced')
+                        advanced=[tag]
+                    for st in advanced:
+                        station.feature(st).set('nullfun','flspnull')
                 for st in station.feature().tags():
                     if str(station.feature(st).getType())=='Direct':
-                        station.feature(st).set('linsolver',cfg['simulation']['solver'].lower())
+                        direct=station.feature(st)
+                        direct.set('linsolver',cfg['simulation']['solver'].lower())
+                        direct.set('ooc',cfg['simulation'].get('out_of_core','automatic'))
+                        memory=cfg['simulation'].get('solver_memory_mb',0.)
+                        if memory>0:
+                            direct.set('incore','manual'); direct.set('oocmemory',float(memory))
     for m in (1,-1):
         j.param().set('mode_m',str(m))
         model.save(out/f'SOL_pre_m{m:+d}.mph')
@@ -29,10 +43,14 @@ def solve_modes(model,cfg,out,export=True):
             solution=j.sol('sol1')
             ndof=int(solution.getSize()[0])
             record={'mode':m,'solve_seconds':elapsed,'degrees_of_freedom':ndof,
+                    'field_order':cfg['simulation'].get('electric_field_order',2),
+                    'out_of_core':cfg['simulation'].get('out_of_core','automatic'),
+                    'solver_memory_mb':cfg['simulation'].get('solver_memory_mb',0.),
+                    'constraint_elimination':cfg['simulation'].get('constraint_elimination','auto'),
                     'python_rss_bytes':psutil.Process().memory_info().rss,
                     'system_available_ram_bytes':psutil.virtual_memory().available,'status':'solved'}
-            import importlib
-            server=importlib.import_module('mph.session').server
+            from check_environment import get_server
+            server=get_server()
             try:
                 proc=psutil.Process(server.process.pid)
                 tree=[proc]+proc.children(recursive=True)

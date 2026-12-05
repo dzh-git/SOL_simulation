@@ -59,3 +59,11 @@ def test_modal_reconstruction_axis_is_cartesian_linear_polarization():
     np.testing.assert_allclose(ec[:,2,2],[1,0,0],atol=1e-12)
     assert np.max(np.abs(ec[1]))<0.001
     assert np.all(np.isfinite(hc))
+
+
+def test_fft_rejects_unsafe_padding_before_allocation():
+    import pytest
+    from vector_asm import VectorASM
+    E=np.zeros((3,32,32),complex); H=np.zeros_like(E)
+    with pytest.raises(MemoryError,match='FFT'):
+        VectorASM(E,H,20e-9,405e-9,padding=4096)

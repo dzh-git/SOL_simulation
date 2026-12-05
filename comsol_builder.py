@@ -90,6 +90,7 @@ def build_model(client,cfg,out):
     if rings: material('rings_mat',mat['ring_n'],mat['ring_k'],'ring_domains')
     c.physics().create('ewfd','ElectromagneticWavesFrequencyDomain','geom1')
     p=c.physics('ewfd')
+    p.prop('ShapeProperty').set('order_electricfield',str(cfg['simulation'].get('electric_field_order',2)))
     p.prop('components').set('components','threecomponent')
     p.prop('outofplanewavenumber').set('mFloquet','mode_m')
     p.prop('BackgroundField').set('SolveFor','scatteredField')
@@ -101,7 +102,7 @@ def build_model(client,cfg,out):
     c.mesh().create('mesh1'); mesh=c.mesh('mesh1')
     sim=cfg['simulation']; lam=cfg['illumination']['wavelength_nm']*1e-9
     def hmaterial(n,k):
-        return material_mesh_size(lam,n,k,sim['elements_per_wavelength'],sim['min_feature_elements'],sim['mesh_scale'])
+        return material_mesh_size(lam,n,k,sim['elements_per_wavelength'],sim['min_feature_elements'],sim['mesh_scale'])*sim.get('mesh_order_factor',1.)
     h_air=hmaterial(mat['incident_n'],0)
     h_sub=hmaterial(mat['substrate_n'],mat['substrate_k'])
     min_feature=min(g['cell_width_nm'],g['ring_height_nm'])*1e-9
@@ -123,6 +124,7 @@ def build_model(client,cfg,out):
     model.save(out/'SOL_built.mph')
     mesh.run()
     stats={'domains':int(geom.getNDomains()),'mesh_elements':int(mesh.getNumElem()),
+           'electric_field_order':sim.get('electric_field_order',2),'mesh_order_factor':sim.get('mesh_order_factor',1.),
            'h_air_m':h_air,'h_substrate_m':h_sub,'h_ring_m':h_ring,
            'named_domain_selections':{name:[int(v) for v in c.selection(name).entities()] for name in ['physical_domains','pml_domains','ring_domains','geom1_substrate_dom']},
            'PML':'Cylindrical automatic radial and axial stretching, mapped mesh; homogeneous exterior'}

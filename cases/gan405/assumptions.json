@@ -1,0 +1,14 @@
+{
+  "material_source": "Zaky et al. Scientific Reports 15, 7529 (2025), Eq.3, 21 C fitted refractive index, https://doi.org/10.1038/s41598-025-89941-x",
+  "n_at_405nm": 2.5442172668369993,
+  "kappa": 0,
+  "kappa_status": "chosen ideal transparent approximation, not measured",
+  "material_model": "scalar isotropic, both substrate and rings GaN",
+  "user_confirmed_code": "11111001011111000",
+  "random_seed": 405,
+  "random_distribution": "independent equiprobable binary",
+  "illumination_scaling": "waist=SOL radius; substrate radius=3 waists; finite field outside SOL retained",
+  "case_2_3_propagation_status": "bounded-memory vector modal Hankel; complete radial source retained; case2 actually propagated and phase-refined; case3 propagation awaits a real full-wave solution",
+  "case_3_solver_status": "blocked_by_local_RAM_after_three_guarded_actual_attempts; no solved fields",
+  "random_generation": "numpy.random.Generator(numpy.random.PCG64(405)).integers(0,2,800,dtype=numpy.int64), decimal digits joined in radial order"
+}

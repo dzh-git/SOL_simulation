@@ -1,0 +1,11 @@
+{
+  "confirmed_by": "user latest clarification: COMSOL near field, Python substrate propagation",
+  "substrate_model": "homogeneous outgoing halfspace; backside omitted",
+  "vacuum_wavelength_nm": 405,
+  "direction": "-z",
+  "illumination": "uniform normal x-polarized plane wave",
+  "period_um": 160,
+  "target_depth_um": 350,
+  "target_reference": "substrate top z=0",
+  "old_400nm_substrate": "superseded; not used"
+}

@@ -1,0 +1,115 @@
+# 另一台电脑的 agent 从这里开始
+
+若从GitHub克隆，请先读[源码使用说明](docs/GITHUB_CHECKOUT.md)：源码不含原始求解结果和8码研究数据库，不能直接恢复本文的历史任务；先运行测试、预检和新建的小控制。只有完整交付包包含`DELIVERY_MANIFEST.json`并适用`tools/verify_delivery.py`。
+
+**最新补充：** [二维等价与衬底深度诊断](docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md)已完成。200nm周期/50nm条带的真实三维二阶扫掠模型与二维TM、独立RCWA均过0.5%，三维面传播E/H0.0832%/0.1060%。追加128网格两个空气面源审计失败，完整条带基准仍未验收；这只验证所测平移不变条带场对照。150nm周期小圆盘底部250→500→1000nm、源面深移至900nm后，完整复场仍约1.5%–2.4%，未修复；新二维TE实际照明也失败，不能替TE库签字。先读这份报告，不在本机继续扩大加深/三阶任务。新诊断种类extruded3d只供条带，不是径向SOL。
+
+**最新修复优先：** 先读[NONZERO3D_REPAIR.md](docs/NONZERO3D_REPAIR.md)。两个原失败的0.2/0.3μm均匀覆盖三维基准已修复：E约0.000080%、H0.1267%、独立面传播约0.0639%，实际入射与功率均过0.5%。根因定位到旧实现实际入射复幅/功率不符设定；采用官方全场周期端口替换。非均匀三维二阶仍失败，三阶受RAM限制；K4远端影响仍由RCWA确认，禁止直接优化。下面修复前待查项作为历史，不应重复。
+
+本项目代码已经覆盖 COMSOL 自动建模/求解/复场提取、独立矢量衍射、真实响应数据库、近场重构、五种二进制优化算法、参数接口、验证关口和结果报告。**软件交付完成与物理验收通过是两件事：目前局部响应路线未通过，不能直接产生可信的正式优化 SOL。**
+
+直接可复制的委托文字见 AGENT_PROMPT.txt；机器可读状态见 PROJECT_STATUS.json。
+
+**12/5修复前诊断（历史）：** [小模型诊断结果](docs/DIAGNOSTIC_FOLLOWUP.md)保留同解密采样、严格相对面闭合与PML审计。0.3/0.2μm是周期，不是采样；此前仅换侧边界或网格未修复，最新全场端口已修复均匀控制。固定K4远端影响由RCWA重现，仍需保留全局相互作用的替代近似。
+
+## 0. 先读与安装
+
+依次读取 AGENTS.md、docs/task_specification.md、README.md、PROJECT_STATUS.json、RESULTS_REPORT.html 和 docs/DEVELOPMENT_LOG.md。本文件和新配置描述的是空气向下入射、GaN半空间内部聚焦；历史父项目的400nm薄膜、+z有限光束不适用。
+
+将项目完整解压到短路径，例如 D:\SOL\SOL_Optimization。安装 COMSOL6.4/Wave Optics有效许可证及64位Python3.12。运行 setup.bat 安装锁定依赖。所有命令在本项目根目录执行；优先使用 .venv\Scripts\python.exe（下文简写python）。不修改COMSOL安装文件、DLL或许可证。
+
+首次编辑前运行：
+
+```powershell
+python tools/verify_delivery.py
+python tools/agent_preflight.py
+python -X utf8 -m pytest -q
+python -X utf8 run.py check --config configs/production.json
+```
+
+preflight不启动求解，可加 --prepare-config 生成只改变CPU/RAM预算的新目的电脑配置，不会签发物理通过状态。交付清单在代码/配置修改后出现相应校验变化是正常的；不要更新原始求解文件以伪装成新结果。
+
+## 1. 修改设计参数
+
+统一输入是JSON配置。保留 configs/local_validation.json 为小测试，configs/production.json 为160um正式目标模板。不要编辑派生si字段。
+
+```powershell
+python -X utf8 run.py configure --config configs/production.json --output configs/my_design.json --focal-depth-um 400 --cell-width-nm 80
+```
+
+还支持 --wavelength-nm、--ring-n、--ring-kappa、--substrate-n、--substrate-kappa、--ring-height-nm、--period-um。已有显式编码而几何改变时，可明确加 --clear-pattern 重新生成种子；程序不会静默截短旧编码。输出文件不得已存在。
+
+其他网格、PML、算法、K窗口、采样、目标和预算直接编辑该JSON。改焦深可以复用物理兼容响应，但传播缓存及目标验证失效；改材料、波长或结构必须新建响应签名。默认eta_500是可编辑示例，两个目标的优先级未由用户指定。
+
+## 2. 先复现已修复均匀基准，再收敛非均匀三维
+
+```powershell
+python tools/run_small_comsol_case.py --config configs/nonzero3d_uniform_0p2_control.json --pattern 11
+python tools/run_small_comsol_case.py --config configs/nonzero3d_uniform_control.json --pattern 111
+```
+
+新三维配置显式使用`reference3d_excitation=periodic_ports`，自动核验两侧全部传播级/偏振。历史缺字段文件按`scattered_legacy`保留解释；验证协议3阻止旧关口自动继承。`reference3d_mesh=uniform_swept`仅适用于全零/全一控制，非均匀必须standard。实际入射复E/H、独立反射功率、侧流和闭合余额都要通过，不能用假定Pin补出反射率。
+
+高性能机器复制`configs/nonzero3d_patterned_lowmem.json`，先预检并明确提高到本机可承担的资源预算，然后单独执行一个三阶100小圆盘工况。当前150nm周期/50nm径向步长只是数值原型；二阶传播1.77%/2.12%失败，三阶多种内存策略在本机终止。不要在本机再重复这些任务。通过后再扩到原100nm位宽、真实曲率/缝/角部，分别检查网格、端口距离、倏逝尾和功率收敛。`reference3d_max_port_modes`显式控制模式数；不要运行160μm全波参考。
+
+以下为修复前记录，原模型保留。
+
+当前已通过：二维TE/TM背景、010/101网格/PML检查、真实2D近场到两个COMSOL面150/200nm的矢量传播（最大0.151%），以及三维空白界面的解析和75nm进一步传播检查（最大0.00563%）。
+
+当前未通过：0.3um三维全覆盖浮雕与解析解E约5.57%；0.2um二阶小模型E约40.6%；三阶在本机5.5GB预算中止。相同网格改为整块浮雕、分开物理域/PML周期条件均未解决误差。不要重复这两个试验并指望硬件自动修复。
+
+实际对照与日志在PROJECT_STATUS.json列出的evidence中。periodic_settings.json内的meshSimilarity='fail'是属性取值，不能写成已测网格失败。旧近边界抽样差约3.4–4.4%，已由严格相对面配对复核：切向闭合约1e-14；不能再用该旧值断言周期条件失效。
+
+在更强电脑建立新的小基准配置，保持物理量与误差阈值；可增加reference3d_order、网格和PML精度，逐项改变。先验证全零、全覆盖，再测非均匀结构。每个新配置调用一个小模型即可：
+
+```powershell
+python tools/run_small_comsol_case.py --config configs/local_validation.json --pattern 000
+python tools/run_small_comsol_case.py --config configs/backend_review.json --pattern 111
+```
+
+第二条的backend_review.json由agent从小配置复制，按本机preflight信息明确修改资源和离散参数；不要把160um生产配置传给该助手。它只接受不大于validation_period_um的三维单胞，或不超固定supercell的二维条带，保留全部原始状态。已有已知解析解必须满足0.5% numerical_tolerance，不能用3%重构阈值放行。所有实际响应入库均检查绝对功率、侧面配对、被动性和闭合余额。
+
+## 3. 独立衍射计算可先用，不依赖局部库成立
+
+```powershell
+python -X utf8 run.py propagate --nearfield results/single_small_case_20261205_094222_5fea360a/job/attempt_20261205_094222_c80f59df/fields_TM.npz --fine-source
+```
+
+这条示例仅传播已验证的空白界面，不是SOL聚焦结果。改目标深度时，从该来源任务的配置生成新目标JSON后传 --config；材料、孔径和提取面必须与原始求解一致。保留相邻task.json、原始MPH与交付清单。新导出绑定模型hash和完整任务/参数签名；旧数据搬移时用清单校验，不改写原路径。输出propagated_fields.npz、postprocessing.json和propagation_report.html，不启动COMSOL。
+
+二维非均匀交叉验证可用保留的模型再次提取，不重求解：
+
+```powershell
+python tools/check_saved_diffraction.py --source-job results/all_20261204_225919_63a01058/validation/jobs/numerical_010_b911bec202/attempt_20261204_225943_bf6856eb
+```
+
+它是沿y不变的2D条带嵌入，不能将重复的y行当作真实3D径向SOL。
+
+## 4. 再判断快速局部响应路线
+
+本机只建了全部8个三位码研究库。K1最坏80.89%，补充K2最坏90.38%、K4最坏70.68%，均未达到1%；已测参考固定17单元，远端完成和超胞加倍也未通过。不要宣称K越大误差必然单调下降，也不要把小范围结果当成160um验证。
+
+目的电脑应在数值误差地板已合格后扩大参考长度、固定超胞并独立检查周期敏感性、多背景、中央翻转、远端完成、真实曲率及缝/角部误差。选定数据库K本身必须通过；不能用更大K的结果替小K签字。若仍失败，先设计并验证包含全局耦合的散射矩阵/Green函数/多重散射替代模型；这些替代路线尚未实现。禁止继续用已失效的局部近似优化。
+
+本轮新增tools/check_fixed_neighborhood.py和tools/check_rcwa_reference.py。固定中央九位、只改更远八位，两套完整2.3μm周期条带的TE/TM中央复E差约32.2%/11.6%；独立全局1D RCWA以81/121/161总谐波收敛重现。证明当前输出平面局部预测遗漏远处贡献，不单独证明全由结构间多重散射引起。应区分局部等效源和全局自由辐射；不能将已含远处辐射的局部总场再次拼接。
+
+tools/probe_vertical_pml.py默认只读PML坐标；--solve和--variant是研究对照，不能放入生产循环。structured_mesh只支持全零/全一，实际已测800六面体仍失败，不应自动重试或用于非均匀环。
+
+## 5. 合格后才扩库与优化
+
+```powershell
+python -X utf8 run.py full --config configs/my_design.json
+```
+
+也可调用 run_full_project.bat configs/my_design.json。流程验证、扩库、优化、报告依次运行；验证失败或缺失只输出发现并停止。数据库规模超过max_codes/存储预算会拒绝，不会假装完整。候选评估只在Python执行，缺码进入离线队列。
+
+algorithm支持dbs/sa/ga/bpso/nsga2，objective支持eta_500/eta_1000/weighted/pareto；先以DBS为基准。五算法代码与随机状态恢复已做独立测试，当前未在失败的真实近似上执行正式优化。使用相同预算、种子与数据库比较算法，并对选中候选做独立数值检查。功率是实际E/H能流与固定入射分母。
+
+同一配置可用 --run-dir 明确恢复。运行时优先本地attempt相对路径，保留历史绝对来源；修改配置后新建目录。正式焦点、FWHM和焦深需要有效焦区扫描；当前为null，不要自行补上数字。
+
+## 6. 每次工作后的交付
+
+更新PROJECT_STATUS.json、docs/DEVELOPMENT_LOG.md、简明结果报告，写清实际通过、失败和未测部分；保留原始MPH、复场、配置与失败日志。跑完整pytest和必要真实小验证，检查图像，再用tools/build_package.py重新生成项目包/校验清单。最后重新解压到短路径核验。不要把“已有代码”写成“物理精度已通过”。
+
+
+最新密采样补充：条带三维与二维TM/RCWA场对照通过，但同一MPH的128网格空气面源审计z225/275/350nm为0.543/0.301/0.910%，两个面失败，完整条带基准仍未验收。128网格传播E/H0.0869/0.1216%仍过0.5%。不要把64网格源审计通过当作采样收敛。先查非零倏逝级中的有限元导数/插值残差；零阶源幅相与功率误差很小，与旧零阶照明错误区分。新提取用tools/check_dimensional_depth.py --source-job <实际attempt目录> --dense-grid，不增加FEM求解。详见docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md。

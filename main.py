@@ -6,7 +6,7 @@ import uuid
 import json
 import logging
 import sys
-from configuration import load_config,write_json
+from configuration import load_config,write_json,normalize_optional_defaults
 
 ROOT=Path(__file__).resolve().parent
 
@@ -15,7 +15,7 @@ def resolve_run_config(out,config_path=None):
     out=Path(out); snapshot=out/'config_snapshot.json'; post=out/'postprocess_config.json'
     cfg=load_config(config_path or (post if post.exists() else snapshot if snapshot.exists() else ROOT/'config.json'))
     if snapshot.exists():
-        old=json.loads(snapshot.read_text(encoding='utf-8'))
+        old=normalize_optional_defaults(json.loads(snapshot.read_text(encoding='utf-8')))
         if any(old[k]!=cfg[k] for k in ('geometry','materials','illumination','simulation')):
             raise ValueError('Saved run physics differs from --config. Create a new --run-dir for any COMSOL changes')
         write_json(post,cfg)

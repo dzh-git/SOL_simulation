@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import math
+import copy
 
 SCHEMA = {
     'geometry': 'binary_pattern cell_width_nm ring_height_nm substrate_thickness_nm substrate_radius_nm',
@@ -12,14 +13,33 @@ SCHEMA = {
     'validation': 'observation_z_nm power_relative_tolerance field_relative_tolerance intensity_relative_tolerance focus_relative_tolerance fwhm_relative_tolerance sidelobe_relative_tolerance mesh_refinement_scale pml_thickness_scale domain_radius_scale extraction_shift_nm'
 }
 
+OPTIONAL_DEFAULTS={
+    'simulation':{'electric_field_order':2,'mesh_order_factor':1.0,'out_of_core':'automatic','solver_memory_mb':0.0,
+                  'assembly_memory_mode':'default','constraint_elimination':'auto'},
+    'propagation':{'method':'fft','hankel_spectral_samples':0,'hankel_chunk_size':256,
+                   'hankel_qmax_over_k':0.0,'hankel_spectral_oversampling':4.0,
+                   'hankel_radial_step_nm':10.0,'hankel_inverse_cache_mb':512.0,
+                   'hankel_phase_oversampling':4.0}
+}
+
+
+def normalize_optional_defaults(cfg):
+    cfg=copy.deepcopy(cfg)
+    for section,values in OPTIONAL_DEFAULTS.items():
+        if section in cfg:
+            for key,value in values.items(): cfg[section].setdefault(key,value)
+    return cfg
+
 
 def validate_config(cfg):
+    cfg=normalize_optional_defaults(cfg)
     expected = set(SCHEMA) | {'case_label'}
     if set(cfg) != expected:
         raise ValueError(f'Unknown or missing configuration sections: {set(cfg) ^ expected}')
     for section, keys in SCHEMA.items():
-        if set(cfg[section]) != set(keys.split()):
-            raise ValueError(f'Unknown or missing {section} keys: {set(cfg[section]) ^ set(keys.split())}')
+        allowed=set(keys.split())|set(OPTIONAL_DEFAULTS.get(section,{}))
+        if set(cfg[section]) != allowed:
+            raise ValueError(f'Unknown or missing {section} keys: {set(cfg[section]) ^ allowed}')
         for key, value in cfg[section].items():
             if isinstance(value, (float, int)) and not isinstance(value, bool) and not math.isfinite(value):
                 raise ValueError(f'Non-finite value {section}.{key}')
@@ -63,7 +83,9 @@ def validate_config(cfg):
         raise ValueError('Propagation z range must start at/after extraction plane')
     if p['grid_size'] % 2:
         raise ValueError('grid_size must be even so the axis is sampled')
-    if (p['grid_size']//2-1)*p['grid_step_nm'] < s['extraction_radius_nm']:
+    if p['method'] not in ('fft','hankel'):
+        raise ValueError('propagation.method must be fft or hankel')
+    if p['method']=='fft' and (p['grid_size']//2-1)*p['grid_step_nm'] < s['extraction_radius_nm']:
         raise ValueError('FFT grid does not cover the nearfield extraction disk')
     if p['observation_half_width_nm'] >= p['grid_size'] * p['grid_step_nm'] / 2:
         raise ValueError('Observation window must fit the unpadded grid')
@@ -87,6 +109,25 @@ def validate_config(cfg):
             raise ValueError(f'{key} must be between zero and one')
     if not 0<val['mesh_refinement_scale']<1 or val['pml_thickness_scale']<=1 or val['domain_radius_scale']<=1 or val['extraction_shift_nm']<=0:
         raise ValueError('Invalid convergence variation scale')
+    if type(s['electric_field_order']) is not int or s['electric_field_order'] not in (1,2,3,4):
+        raise ValueError('electric_field_order must be 1..4')
+    if s['mesh_order_factor']<=0 or s['out_of_core'] not in ('automatic','on','off') or s['solver_memory_mb']<0:
+        raise ValueError('Invalid mesh/solver memory option')
+    if s['assembly_memory_mode'] not in ('default','off','matrix','vector','all'):
+        raise ValueError('Invalid assembly_memory_mode')
+    if s['constraint_elimination'] not in ('auto','sparse'):
+        raise ValueError('Invalid constraint_elimination')
+    if type(p['hankel_spectral_samples']) is not int or p['hankel_spectral_samples']<0 or (0<p['hankel_spectral_samples']<33):
+        raise ValueError('hankel_spectral_samples must be 0 (auto) or >=33')
+    if type(p['hankel_chunk_size']) is not int or p['hankel_chunk_size']<1:
+        raise ValueError('hankel_chunk_size must be positive integer')
+    if p['hankel_qmax_over_k']<0 or p['hankel_spectral_oversampling']<2 or p['hankel_radial_step_nm']<=0 or p['hankel_inverse_cache_mb']<0 or p['hankel_phase_oversampling']<2:
+        raise ValueError('Invalid Hankel sampling/cache option')
+    if p['method']=='hankel':
+        cap=2*math.pi*m['exit_n']/i['wavelength_nm']*p['hankel_qmax_over_k'] if p['hankel_qmax_over_k']>0 else math.pi/p['grid_step_nm']
+        cap=min(cap,math.pi/s['nearfield_step_nm'])
+        if min(p['hankel_radial_step_nm'],p['grid_step_nm'])>math.pi/cap*(1+1e-12):
+            raise ValueError('Hankel inverse radial sampling violates spectral Nyquist criterion')
     return cfg
 
 

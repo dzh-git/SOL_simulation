@@ -1,0 +1,14 @@
+FF................................                                       [100%]
+================================== FAILURES ===================================
+_ test_interface_background_has_downward_flux_and_continuous_tangential_fields _
+tests\test_backend_physics.py:6: in test_interface_background_has_downward_flux_and_continuous_tangential_fields
+    from solopt.comsol_backend.background import interface_fields, native_to_cylindrical
+E   ModuleNotFoundError: No module named 'solopt.comsol_backend'
+___________ test_raised_uniform_interface_has_correct_global_phase ____________
+tests\test_backend_physics.py:19: in test_raised_uniform_interface_has_correct_global_phase
+    from solopt.comsol_backend.background import uniform_transmitted
+E   ModuleNotFoundError: No module named 'solopt.comsol_backend'
+=========================== short test summary info ===========================
+FAILED tests\test_backend_physics.py::test_interface_background_has_downward_flux_and_continuous_tangential_fields
+FAILED tests\test_backend_physics.py::test_raised_uniform_interface_has_correct_global_phase
+2 failed, 32 passed in 1.56s

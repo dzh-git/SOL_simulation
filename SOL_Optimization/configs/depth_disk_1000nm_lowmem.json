@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "label": "DIAGNOSTIC_SAME_DISK_1000NM_SECOND_ORDER_LOWMEM",
+  "physics": {
+    "wavelength_nm": 405.0,
+    "incident_n": 1.0,
+    "substrate_n": 2.544217266837,
+    "substrate_kappa": 0.0,
+    "ring_n": 2.544217266837,
+    "ring_kappa": 0.0,
+    "substrate_model": "halfspace",
+    "substrate_thickness_um": null,
+    "direction": "-z",
+    "polarization": "x",
+    "amplitude_V_per_m": 1.0
+  },
+  "geometry": {
+    "period_um": 0.15,
+    "cell_width_nm": 50.0,
+    "ring_height_nm": 150.0,
+    "binary_pattern": null
+  },
+  "target": {
+    "focal_depth_um": 1.0,
+    "disk_diameters_nm": [
+      50.0,
+      100.0
+    ],
+    "objective": "eta_500",
+    "weights": [
+      1.0,
+      0.0
+    ]
+  },
+  "comsol": {
+    "version": "6.4",
+    "cores": 1,
+    "field_order": 3,
+    "reference3d_order": 2,
+    "reference3d_excitation": "periodic_ports",
+    "reference3d_mesh": "standard",
+    "reference3d_max_port_modes": 121,
+    "out_of_core": "on",
+    "solver_memory_mb": 128.0,
+    "assembly_memory_mode": "all",
+    "strip_boundary": "periodic_supercell",
+    "supercell_cells": 17,
+    "constraint_elimination": "sparse",
+    "wavelength_elements": 8.0,
+    "feature_elements": 4.0,
+    "mesh_scale": 1.0,
+    "mesh_order_factor": 1.5,
+    "air_height_nm": 250.0,
+    "substrate_depth_nm": 1000.0,
+    "pml_nm": 200.0,
+    "pml_layers": 8,
+    "guard_nm": 300.0,
+    "extraction_depth_nm": 100.0,
+    "samples_per_cell": 8,
+    "solver": "PARDISO"
+  },
+  "locality": {
+    "half_widths": [
+      1
+    ],
+    "reference_cells": 17,
+    "random_seeds": [
+      405
+    ],
+    "field_tolerance": 0.01,
+    "numerical_tolerance": 0.005,
+    "reconstruction_tolerance": 0.03,
+    "validation_period_um": 0.15,
+    "full_sweep": false
+  },
+  "database": {
+    "half_width": 1,
+    "max_codes": 8,
+    "directory": "database_local"
+  },
+  "propagation": {
+    "source_step_nm": 10.0,
+    "target_grid_size": 32,
+    "target_half_width_nm": 150.0,
+    "contribution_cache_mb": 256
+  },
+  "optimization": {
+    "algorithm": "dbs",
+    "iterations": 1,
+    "seed": 405,
+    "population": 4,
+    "recompute_interval": 50,
+    "phase_offsets": [
+      0.0,
+      1.5707963267948966
+    ],
+    "thresholds": [
+      0.0
+    ]
+  },
+  "resources": {
+    "max_worker_rss_gb": 5.5,
+    "reserve_ram_gb": 1.5,
+    "max_array_gb": 1.0,
+    "max_database_gb": 2.0
+  },
+  "si": {
+    "period_m": 1.5e-07,
+    "cell_width_m": 5.0000000000000004e-08,
+    "height_m": 1.5000000000000002e-07,
+    "wavelength_m": 4.0500000000000004e-07,
+    "focal_depth_m": 1e-06,
+    "extraction_depth_m": 1.0000000000000001e-07,
+    "disk_radii_m": [
+      2.5000000000000002e-08,
+      5.0000000000000004e-08
+    ]
+  }
+}

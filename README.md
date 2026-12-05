@@ -2,6 +2,10 @@
 
 Python `mph` + COMSOL Java API 二维轴对称 EWFD → 复数 E/H → Python 矢量角谱 → 光学分析。默认 `1011` 是小尺寸程序测试工况，**不是经过设计或优化的超振荡透镜**。实际验证结论见 `results/validation_002/validation_report.md`，开发过程与未完成事项见 `DEVELOPMENT_LOG.md`。`validation_001` 为保留的早期调试结果。
 
+用户新增的三组 GaN / 405 nm 工况见 [配置说明](cases/gan405/README.md) 和 [比较报告](GAN405_REPORT.md)。前两组已真实求解并验证；第三组完整模型受本机 RAM 限制，尚未得到场数据。
+
+新的 160 μm 周期方形 SOL / GaN 内部 350 μm 聚焦项目独立存放于 [SOL_Optimization](SOL_Optimization/README.md)。它采用空气向下入射、COMSOL 近场加 Python 内部传播，物理设定与本页旧圆片程序不同。有限验证结果与未通过项见 [简明报告](SOL_Optimization/RESULTS_REPORT.html)。
+
 ## 环境与运行
 
 本机已发现 COMSOL 6.4.0.293、Wave Optics、Python 3.12.4、mph 1.4.0、JPype 1.8.0、NumPy 1.26.4、SciPy 1.13.1。COMSOL 及 Wave Optics 有效许可证需要自行具备；本程序不修改安装文件或许可证。
@@ -84,6 +88,11 @@ python -X utf8 main.py --stage validate --validation-level offline
 | comsol_version | 6.4 | mph 选择的已安装 COMSOL 版本 |
 | session | client-server | 无界面本地服务器模式 |
 | map_step_nm | 35 | nm，近结构 r-z 绘图和体场采样最大步长 |
+| electric_field_order | 2 | 电场有限元阶次，支持 1–4；改变后须重新验证 |
+| mesh_order_factor | 1 | 有效波长网格尺度倍率；最小特征网格约束仍保留 |
+| out_of_core / solver_memory_mb | automatic / 0 | 直接解算器磁盘因子存储及内存额度 MB，0 使用自动值；不能消除组装矩阵的内存需求 |
+| assembly_memory_mode | default | COMSOL 启动选项 memoptassem，可选 default/off/matrix/vector/all |
+| constraint_elimination | auto | auto 或 sparse；sparse 使用 flspnull 精确消元，保留全部约束 |
 | propagation.z_min_nm / z_max_nm | 350 / 3500 | nm，相对衬底出射面的绝对观察 z 范围 |
 | z_step_nm | 75 | nm，轴向采样间隔 |
 | observation_half_width_nm | 1300 | nm，焦面显示范围及验证比较盘半径 |
@@ -98,6 +107,12 @@ python -X utf8 main.py --stage validate --validation-level offline
 | focus_min_enhancement | 1.15 | 峰值/入射束腰 E0² 最低阈值 |
 | focus_min_prominence | 0.05 | 轴向局部峰显著性/扫描最大值阈值 |
 | focus_axis_dominance | 0.9 | 轴上峰/该平面最大值最低比例 |
+| method | fft | fft 或 hankel；Hankel 保留完整径向源，仅为显示平面生成小 Cartesian 网格 |
+| hankel_spectral_samples | 0 | 0 自动，或指定解析源半径所需的均匀 q 基础采样数；不足会拒绝 |
+| hankel_qmax_over_k | 0 | 0 沿用 Cartesian Nyquist 截止；正值指定 qmax/k，仍受原始径向采样约束 |
+| hankel_spectral_oversampling / hankel_phase_oversampling | 4 / 4 | 径向源及最大传播距离的谱采样倍率，均至少 2 |
+| hankel_radial_step_nm | 10 | nm，逆变换径向最大步长，程序同时限制到 Nyquist 步长 |
+| hankel_chunk_size / hankel_inverse_cache_mb | 256 / 512 | Bessel 核分块行数 / 逆变换核缓存上限 MB |
 | validation.observation_z_nm | 450,650,850 | nm，全波与 ASM 对比的物理坐标 |
 | power_relative_tolerance | 0.01 | 衬底基准透射功率相对误差目标 |
 | field_relative_tolerance | 0.05 | 复场相对 L2 误差参考目标 |
@@ -133,7 +148,7 @@ python -X utf8 main.py --stage validate --validation-level offline
 
 单次变参是敏感性检查，不是自动证明渐近收敛。有限 FFT 域在长距离传播会发生截断/周期卷绕；检查提取边缘能量、补零和观察区，不应把默认 3.5 um 范围用于任意大尺寸设计。改变 beam quadrature、光束角谱截断、频率/材料模型也需要验证。
 
-第一版面向均匀背景、有限圆盘衬底、非磁性各向同性材料和线性频域。生产 SOL 需要用户实际结构/色散光学常数。二维 FFT 基准验证后，增加了 `vector_hankel.py` 的矢量模态汉克尔积分：对 Cartesian 圆分量分别使用 1−m、−1−m、−m 阶变换，在谱域分离正反向 E/H，按 Maxwell 重建纵向场。频谱点数由 2×grid_size×padding+1 推导，截止由径向采样和 Cartesian dx 的 Nyquist 限定。它无需二维角向网格，但当前是直接数值积分，大尺寸效率和 Hankel 参数收敛仍需单独研究。
+第一版面向均匀背景、有限圆盘衬底、非磁性各向同性材料和线性频域。生产 SOL 需要实际结构及适用的色散光学常数。二维 FFT 基准验证后，增加了 `vector_hankel.py` 的矢量模态汉克尔积分：对 Cartesian 圆分量分别使用 1−m、−1−m、−m 阶变换，在谱域分离正反向 E/H，按 Maxwell 重建纵向场。自动谱合并解析径向源的均匀 q 点、解析到 z_max 的均匀 kz 点及倏逝衰减采样点，使用非均匀梯形权重。超出已采样距离会报错。正逆变换按块计算并共享 Bessel 核，无需全口径二维 FFT；仍须检查谱截止、源采样、径向步长和长距离相位收敛。Hankel 模式的 grid_size/grid_step 仅控制 Cartesian 显示网格，近场源盘不会被显示窗口截断。
 
 ```powershell
 python -X utf8 vector_hankel.py --run-dir results/<solved_run_directory>

@@ -1,0 +1,593 @@
+{
+  "date": "2026-12-05 Asia/Shanghai",
+  "software_scope": "complete_with_bounded_validation_findings",
+  "production_authorized": false,
+  "physics_acceptance": "uniform_nonzero3d_repaired; nonuniform3d_and_locality_failed_or_incomplete",
+  "source_tests_passed": 178,
+  "database_directories": [
+    "database_local"
+  ],
+  "local_new_solves_this_continuation": 8,
+  "local_budget": {
+    "new_solves_limit": 10,
+    "3d_period_max_um": 0.3,
+    "worker_max_gb": 5.5,
+    "system_reserve_min_gb": 1.0
+  },
+  "original_plan_tasks": [
+    {
+      "id": 1,
+      "name": "参数契约与方形径向几何",
+      "implementation": "complete",
+      "verification": "unit_tests_passed"
+    },
+    {
+      "id": 2,
+      "name": "周期矢量衍射、圆盘功率、Fresnel种子",
+      "implementation": "complete",
+      "verification": "analytic_and_actual_2d_blank3d_and_repaired_uniform_nonzero3d_plane_checks_passed; patterned3d_not_accepted"
+    },
+    {
+      "id": 3,
+      "name": "mph/Java COMSOL建模、求解、复场导出",
+      "implementation": "complete",
+      "verification": "uniform_nonzero3d_repaired_with_ports; nonuniform3d_precision_failed_and_high_order_resource_limited"
+    },
+    {
+      "id": 4,
+      "name": "真实有限数据库与局部耦合研究",
+      "implementation": "complete",
+      "verification": "8_real_codes_integrity_passed; K1_K2_K4_locality_failed"
+    },
+    {
+      "id": 5,
+      "name": "G2近场重构、缝与角部验收关口",
+      "implementation": "complete",
+      "verification": "incremental_tests_passed; physical_reconstruction_failed"
+    },
+    {
+      "id": 6,
+      "name": "贡献缓存与五种优化算法",
+      "implementation": "complete",
+      "verification": "independent_algorithm_resume_and_incremental_tests_passed; formal_optimization_blocked_by_physics_gate"
+    },
+    {
+      "id": 7,
+      "name": "参数接口、独立传播、CLI、启动器、报告与接手流程",
+      "implementation": "complete",
+      "verification": "real_single_case_and_propagation_entrypoints_tested; delivery_relocation_checks_required"
+    },
+    {
+      "id": 8,
+      "name": "完整测试、有限真实验证、审查、报告与可移植打包",
+      "implementation": "complete",
+      "verification": "full_source_suite_passed; independent_review_fixes_accepted; archive_verified_separately"
+    }
+  ],
+  "measured": {
+    "planar_background_max_error": 1.494771038529097e-06,
+    "planar_mesh_max_change": 0.003242225718894519,
+    "planar_pml_max_change": 0.0018432664154433502,
+    "independent_2d_diffraction_max_error": 0.00151038000002524,
+    "blank3d_plane_max_error": 5.62752777964595e-05,
+    "locality_K1_max_error": 0.8089494357544146,
+    "locality_K2_max_error": 0.9037852592751516,
+    "locality_K4_max_error": 0.7067712622593023,
+    "nonzero3d_uniform_0p3um_E_error": 8.006328935555236e-07,
+    "nonzero3d_uniform_0p2um_E_error": 8.006325601043133e-07,
+    "valid_focus": null,
+    "fwhm_m": null,
+    "nonzero3d_uniform_0p2um_H_error": 0.0012672316805993342,
+    "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
+  },
+  "next_agent_tasks": [
+    "Reproduce repaired0.2/0.3um uniform full-field periodic-port controls from docs/NONZERO3D_REPAIR.md; preserve actual incident E/H audits and protocol3.",
+    "On higher-RAM machine only: validate third-order standard-mesh patterned3D, then refine mesh and port buffer at fixed source/reference planes; current second-order patterned case fails and local high-order attempts were stopped.",
+    "Resolve periodic matching for tangential seam geometries before claiming real square SOL applicability; never apply uniform_swept to nonuniform rings.",
+    "Retain rejected K1/K2/K4 locality; develop/validate equivalent-source/global-radiation or iterative-domain coupling before any production optimizer.",
+    "Only after full compatible gates: formal160um/350um database/design/fair optimizer comparison, independent candidates and valid-focus scan before FWHM."
+  ],
+  "evidence": [
+    "results/all_20261204_225919_63a01058",
+    "results/bounded_3d_completion_20261205_081137_9b83da81",
+    "results/full_cover_block_check_20261205_081522_97f4ce89",
+    "results/small_completion_20261205_090839_108744c3",
+    "results/small_K_sweep_20261205_092428_4c12020a",
+    "results/split_periodicity_probe_20261205_092804_5a6d08f4",
+    "results/diffraction_check_20261205_092956_c31e976c",
+    "results/single_small_case_20261205_094222_5fea360a",
+    "results/propagate_20261205_094728_e4f05fdf",
+    "results/saved3d_diagnostics_20261205_104621_cfb2e602",
+    "results/diagnostic_summary_20261205_110704_e310e7c3",
+    "results/fixed_neighborhood_K4_20261205_104216_8b547140",
+    "results/rcwa_reference_20261205_105622_e4773c71",
+    "results/vertical_pml_probe_20261205_105117_15509629",
+    "results/vertical_pml_probe_20261205_105311_4deda4b3",
+    "results/vertical_pml_probe_20261205_110105_6b0e30dd",
+    "results/saved3d_diagnostics_20261205_104141_b249ec3c",
+    "results/saved3d_diagnostics_20261205_104442_937a702e",
+    "results/vertical_pml_probe_20261205_104929_f9c14ce5",
+    "results/rcwa_reference_20261205_105441_a4b6c5d4",
+    "results/rcwa_reference_20261205_105534_cd941532",
+    "results/single_small_case_20261205_191203_9e45826a",
+    "results/single_small_case_20261205_191426_f98369d9",
+    "results/single_small_case_20261205_191650_bdc4be08",
+    "results/single_small_case_20261205_191921_bb14b847",
+    "results/single_small_case_20261205_192246_3236dd28",
+    "results/single_small_case_20261205_192457_b090e928",
+    "results/single_small_case_20261205_192526_e703804e",
+    "results/single_small_case_20261205_192852_82e8d543",
+    "results/single_small_case_20261205_193118_64396718",
+    "results/single_small_case_20261205_193423_dc72ed63",
+    "results/single_small_case_20261205_193656_1e4ca926",
+    "results/single_small_case_20261205_194438_c34831cf",
+    "results/vertical_pml_probe_20261205_113038_d94c3a04",
+    "results/vertical_pml_probe_20261205_113719_f4877192",
+    "results/vertical_pml_probe_20261205_113928_90a47a17",
+    "results/vertical_pml_probe_20261205_193724_47ff9688",
+    "results/vertical_pml_probe_20261205_193921_7660afbb",
+    "results/nonzero3d_repair_summary_20261205_193931_9a9efb9b",
+    "results/nonzero3d_repair_summary_20261205_194120_aa6faf79",
+    "results/nonzero3d_repair_summary_20261205_195430_081678da",
+    "results/dimensional_depth_20261205_222105_fc6cae4f",
+    "results/dimensional_depth_20261205_222238_e7527a14",
+    "results/dimensional_depth_20261205_222343_ce4a510a",
+    "results/dimensional_depth_20261205_222623_af473d29",
+    "results/dimensional_depth_20261205_222738_f0111e77",
+    "results/dimensional_depth_20261205_222919_2f665c17",
+    "results/dimensional_depth_20261205_223033_e6bf4c82",
+    "results/dimensional_depth_20261205_223235_80a4c74d",
+    "results/dimensional_depth_20261205_223537_6ffdd4b2",
+    "results/dimensional_depth_20261205_223710_e6e6bb36",
+    "results/dimensional_depth_extract_20261205_223855_cf9953a7",
+    "results/dimensional_depth_extract_20261205_223945_aee3f644",
+    "results/dimensional_depth_summary_20261205_224035_5001c840",
+    "results/rcwa_reference_20261205_222656_7ef49172",
+    "results/dimensional_depth_extract_20261205_224841_b7428e9f",
+    "results/dimensional_depth_extract_20261205_224919_4b8992b7",
+    "results/dimensional_depth_summary_20261205_225238_d5043edb"
+  ],
+  "entrypoints": {
+    "parameters": "python run.py configure --help",
+    "small_comsol": "python tools/run_small_comsol_case.py --help",
+    "diffraction": "python run.py propagate --help",
+    "full_pipeline": "python run.py full --config configs/my_design.json",
+    "handoff": "AGENT_START_HERE.md",
+    "prompt": "AGENT_PROMPT.txt",
+    "saved_plane_diagnostic": "python tools/diagnose_saved_planes.py --help",
+    "fixed_K4": "python tools/check_fixed_neighborhood.py --help",
+    "independent_RCWA": "python tools/check_rcwa_reference.py --help",
+    "diagnostic_report": "docs/DIAGNOSTIC_FOLLOWUP.md",
+    "nonzero3d_repair": "docs/NONZERO3D_REPAIR.md",
+    "dimensional_depth": "python tools/check_dimensional_depth.py --help",
+    "dimensional_depth_report": "docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md"
+  },
+  "diagnostic_followup": {
+    "date": "2026-12-05 Asia/Shanghai",
+    "status": "bounded_diagnostics_complete_physics_still_failed",
+    "new_structure_tasks": 3,
+    "new_polarization_solves": 4,
+    "read_only_reextraction_solves": 0,
+    "3d_period_max_um": 0.2,
+    "worker_peak_rss_gb": 2.130980864,
+    "minimum_system_available_gb": 5.726261248,
+    "planes_directory": "results/saved3d_diagnostics_20261205_104621_cfb2e602",
+    "summary_directory": "results/diagnostic_summary_20261205_110704_e310e7c3",
+    "fixed_neighborhood_directory": "results/fixed_neighborhood_K4_20261205_104216_8b547140",
+    "rcwa_directory": "results/rcwa_reference_20261205_105622_e4773c71",
+    "pml_audit_directory": "results/vertical_pml_probe_20261205_105117_15509629",
+    "lateral_boundary_directory": "results/vertical_pml_probe_20261205_105311_4deda4b3",
+    "structured_mesh_directory": "results/vertical_pml_probe_20261205_110105_6b0e30dd",
+    "strict_face_E_fixed_error_max": 1.6734931948027256e-14,
+    "pml_transverse_stretch_detected": false,
+    "unique_3d_root_cause_identified": false,
+    "nonzero3d_propagation_gate_passed": false,
+    "locality_K4_gate_passed": false,
+    "dense_same_solution_errors": {
+      "uniform0p3_E_relative_L2": 0.05511546059489611,
+      "uniform0p2_E_relative_L2": 0.4058427768109523,
+      "uniform0p3_plane_E_H_relative_L2_max": 0.0537115622687332,
+      "patterned0p3_plane_E_H_relative_L2_max": 0.04644494986119355,
+      "uniform0p2_plane_E_H_relative_L2_max": 0.05918773523957236
+    },
+    "source_upward_downward_propagating_power_ratios": {
+      "uniform0p3": 0.001306682303106452,
+      "patterned0p3": 0.0009752735940555132,
+      "uniform0p2": 0.0015234890684178847
+    },
+    "lateral_mirror_same_mesh_E_error": 0.40582432482899466,
+    "structured800hex_E_error": 0.435090558206446,
+    "structured800hex_plane_error": 0.005559253941826163,
+    "fixed_K4_FEM_E_RMS_air_incident": {
+      "TE": 0.3222637369406947,
+      "TM": 0.11617341075967454
+    },
+    "fixed_K4_RCWA_E_RMS_air_incident": {
+      "TE": 0.322012,
+      "TM": 0.116279
+    },
+    "RCWA121_to_161_pair_delta_max_incident_scale": 0.0008673,
+    "RCWA_FEM_pair_each_structure_E_H_RMS_max_incident_scale": 0.004205653234325119,
+    "interpretation": "Remote influence on extraction-plane total fields confirmed in2D by independent RCWA; not exclusively proof of multiple scattering. No3D/production acceptance."
+  },
+  "historical_measured_before_nonzero3d_repair": {
+    "planar_background_max_error": 1.494771038529097e-06,
+    "planar_mesh_max_change": 0.003242225718894519,
+    "planar_pml_max_change": 0.0018432664154433502,
+    "independent_2d_diffraction_max_error": 0.00151038000002524,
+    "blank3d_plane_max_error": 5.62752777964595e-05,
+    "locality_K1_max_error": 0.8089494357544146,
+    "locality_K2_max_error": 0.9037852592751516,
+    "locality_K4_max_error": 0.7067712622593023,
+    "nonzero3d_uniform_0p3um_E_error": 0.05573287879640159,
+    "nonzero3d_uniform_0p2um_E_error": 0.40584277681095193,
+    "valid_focus": null,
+    "fwhm_m": null
+  },
+  "nonzero3d_repair": {
+    "status": "known_uniform_baselines_repaired; nonuniform_not_accepted",
+    "date": "2026-12-05 Asia/Shanghai",
+    "validation_protocol": 3,
+    "production_authorized": false,
+    "root_cause_scope": "Actual illumination in old scattered/background/PML implementation differs from prescribed plane wave. Full-field ports fix this; exact underlying COMSOL internal mechanism not asserted.",
+    "same_mesh_old_incoming_relative_complex": [
+      0.7735241016135788,
+      0.37183920695660816
+    ],
+    "same_mesh_old_incoming_power_ratio": 0.7366039316072135,
+    "same_mesh_new_incoming_relative_complex": [
+      1.0002605950449355,
+      9.463125016885721e-05
+    ],
+    "same_mesh_new_incoming_power_ratio": 1.000521266954722,
+    "uniform_0p2_directory": "results/single_small_case_20261205_193656_1e4ca926",
+    "uniform_0p3_directory": "results/single_small_case_20261205_192457_b090e928",
+    "patterned_failed_directory": "results/single_small_case_20261205_192526_e703804e",
+    "causal_same_mesh_audit_directory": "results/vertical_pml_probe_20261205_193921_7660afbb",
+    "summary_directory": "results/nonzero3d_repair_summary_20261205_195430_081678da",
+    "planar_regression_directory": "results/single_small_case_20261205_194438_c34831cf",
+    "uniform_checks": {
+      "0p2": {
+        "analytic": {
+          "reference": "analytic planar air/relief/substrate transfer, including height phase",
+          "height_m": 1.5000000000000002e-07,
+          "errors": {
+            "complex_E": 8.006325601043133e-07,
+            "complex_H": 0.0012672316805993342,
+            "x_component_phase_error_rad": 8.005332852132871e-07
+          },
+          "tolerance": 0.005,
+          "passed": true
+        },
+        "propagation": {
+          "passed": true,
+          "status": "measured",
+          "complex_E_relative": 0.000633565277360962,
+          "complex_H_relative": 0.0006328112069247826,
+          "distance_m": 7.500000000000001e-08,
+          "tolerance": 0.005,
+          "reference": "Independent FEM interpolation at the second plane; same solved model",
+          "diagnostics": {
+            "upward_propagating_E2_fraction": 4.009441048514367e-07,
+            "discarded_grazing_E2_fraction": 0.0,
+            "grazing_count": 0,
+            "input_longitudinal_E_relative_residual": 1.4298156354110755e-13,
+            "input_longitudinal_H_relative_residual": 2.216974597648375e-14,
+            "propagating_diagnostic_light_cone": "real(substrate_index)*k0",
+            "direction": "outgoing_downward_only",
+            "time_convention": "exp(+i omega t)",
+            "source_grid": "cell_centers"
+          }
+        },
+        "power": {
+          "status": "measured",
+          "unit": "W",
+          "incident_power": 5.308837455969985e-17,
+          "top_net_outward": -4.301876933183779e-17,
+          "bottom_net_outward": 4.30647822436478e-17,
+          "transmission": 0.8111904461346778,
+          "reflection": 0.18981002788135182,
+          "reflection_from_assumed_incident_and_top_net": 0.18967627680027035,
+          "incident_source_check": {
+            "status": "measured_from_total_E_H",
+            "passed": true,
+            "checks": {
+              "prescribed_complex_incident_field": true,
+              "prescribed_incident_power": true,
+              "resolved_directional_orders": true
+            },
+            "tolerance": 0.005,
+            "dimension": 3,
+            "unit": "W",
+            "physical_z_m": 2.7500000000000007e-07,
+            "incident_polarization_axis": "x",
+            "time_convention": "exp(+i omega t)",
+            "incident_phase": "E0 exp(+i k_air z)",
+            "zero_order_global_phase_amplitude_relative": [
+              1.0000668728169901,
+              3.118750861132931e-05
+            ],
+            "zero_order_global_phase_E_V_per_m": [
+              [
+                1.0000668728169901,
+                3.118750861132931e-05
+              ],
+              [
+                2.2525920073639012e-15,
+                5.608506193149913e-15
+              ],
+              [
+                -0.0,
+                0.0
+              ]
+            ],
+            "prescribed_global_phase_E_V_per_m": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "zero_order_fixed_scale_field_error": 7.378776555485472e-05,
+            "incoming_fixed_scale_field_error": 7.378776555494289e-05,
+            "nonzero_incoming_all_order_field_fraction": 1.7860441568348233e-13,
+            "nonzero_incoming_propagating_field_fraction": 0.0,
+            "unresolved_grazing_E_field_fraction": 0.0,
+            "unresolved_grazing_H_field_fraction": 0.0,
+            "unresolved_grazing_beta_over_k_cutoff": 1e-07,
+            "nonzero_fraction_definition": "vector spectral RMS electric field divided by prescribed |E0|",
+            "prescribed_incident_power": 5.308837455986141e-17,
+            "measured_incoming_propagating_power": 5.309547518722071e-17,
+            "measured_reflected_propagating_power": 1.0076705855382943e-17,
+            "incoming_power_ratio": 1.000133751078615,
+            "incoming_power_relative_error": 0.00013375107861501867,
+            "reflection_prescribed_incident_power": 0.18981002788135182,
+            "scope": "Incident/reflected modal flux only; side flux, absorption and closed balance remain separate. No production acceptance."
+          },
+          "side_outward": [
+            1.0174317819064287e-31,
+            -9.782925023761129e-32,
+            -3.241839554151016e-30,
+            2.6160753093705056e-31
+          ],
+          "side_net": -2.9763180952609337e-30,
+          "absorption": 0.0,
+          "absorption_source": "exact analytic zero for configured lossless materials",
+          "closed_box_residual": 4.6012911807036185e-20,
+          "balance_relative": 0.0008667229348921383,
+          "width_m": 2e-07,
+          "top_z_m": 2.7500000000000007e-07,
+          "bottom_z_m": -1.2500000000000002e-07,
+          "control_area_or_length": 3.9999999999999994e-14,
+          "limitation": null
+        },
+        "passed": true
+      },
+      "0p3": {
+        "analytic": {
+          "reference": "analytic planar air/relief/substrate transfer, including height phase",
+          "height_m": 1.5000000000000002e-07,
+          "errors": {
+            "complex_E": 8.006328935555236e-07,
+            "complex_H": 0.0012671632675325878,
+            "x_component_phase_error_rad": 8.005336191631852e-07
+          },
+          "tolerance": 0.005,
+          "passed": true
+        },
+        "propagation": {
+          "passed": true,
+          "status": "measured",
+          "complex_E_relative": 0.0006336149988156697,
+          "complex_H_relative": 0.0006389809156716162,
+          "distance_m": 7.500000000000001e-08,
+          "tolerance": 0.005,
+          "reference": "Independent FEM interpolation at the second plane; same solved model",
+          "diagnostics": {
+            "upward_propagating_E2_fraction": 4.009507769737502e-07,
+            "discarded_grazing_E2_fraction": 0.0,
+            "grazing_count": 0,
+            "input_longitudinal_E_relative_residual": 3.4504654006351976e-13,
+            "input_longitudinal_H_relative_residual": 3.592408603763245e-14,
+            "propagating_diagnostic_light_cone": "real(substrate_index)*k0",
+            "direction": "outgoing_downward_only",
+            "time_convention": "exp(+i omega t)",
+            "source_grid": "cell_centers"
+          }
+        },
+        "power": {
+          "status": "measured",
+          "unit": "W",
+          "incident_power": 1.1944884275932467e-16,
+          "top_net_outward": -9.679223099663093e-17,
+          "bottom_net_outward": 9.689576004820864e-17,
+          "transmission": 0.8111904461346868,
+          "reflection": 0.18980780348250106,
+          "reflection_from_assumed_incident_and_top_net": 0.18967627680030474,
+          "incident_source_check": {
+            "status": "measured_from_total_E_H",
+            "passed": true,
+            "checks": {
+              "prescribed_complex_incident_field": true,
+              "prescribed_incident_power": true,
+              "resolved_directional_orders": true
+            },
+            "tolerance": 0.005,
+            "dimension": 3,
+            "unit": "W",
+            "physical_z_m": 2.7500000000000007e-07,
+            "incident_polarization_axis": "x",
+            "time_convention": "exp(+i omega t)",
+            "incident_phase": "E0 exp(+i k_air z)",
+            "zero_order_global_phase_amplitude_relative": [
+              1.000065760835336,
+              2.6164290886368827e-05
+            ],
+            "zero_order_global_phase_E_V_per_m": [
+              [
+                1.000065760835336,
+                2.6164290886368827e-05
+              ],
+              [
+                7.593560065916426e-17,
+                2.088212853896951e-17
+              ],
+              [
+                -0.0,
+                0.0
+              ]
+            ],
+            "prescribed_global_phase_E_V_per_m": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "zero_order_fixed_scale_field_error": 7.077469591373312e-05,
+            "incoming_fixed_scale_field_error": 7.077469591382561e-05,
+            "nonzero_incoming_all_order_field_fraction": 4.669392214497884e-13,
+            "nonzero_incoming_propagating_field_fraction": 0.0,
+            "unresolved_grazing_E_field_fraction": 0.0,
+            "unresolved_grazing_H_field_fraction": 0.0,
+            "unresolved_grazing_beta_over_k_cutoff": 1e-07,
+            "nonzero_fraction_definition": "vector spectral RMS electric field divided by prescribed |E0|",
+            "prescribed_incident_power": 1.194488427596882e-16,
+            "measured_incoming_propagating_power": 1.1946455346937397e-16,
+            "measured_reflected_propagating_power": 2.2672322472743067e-17,
+            "incoming_power_ratio": 1.00013152667973,
+            "incoming_power_relative_error": 0.00013152667972993193,
+            "reflection_prescribed_incident_power": 0.18980780348250106,
+            "scope": "Incident/reflected modal flux only; side flux, absorption and closed balance remain separate. No production acceptance."
+          },
+          "side_outward": [
+            -4.277756784341652e-30,
+            4.294410936592904e-30,
+            -3.1790555613464445e-30,
+            -1.6396374861080316e-30
+          ],
+          "side_net": -4.802038895203224e-30,
+          "absorption": 0.0,
+          "absorption_source": "exact analytic zero for configured lossless materials",
+          "closed_box_residual": 1.035290515729107e-19,
+          "balance_relative": 0.0008667229349514045,
+          "width_m": 3e-07,
+          "top_z_m": 2.7500000000000007e-07,
+          "bottom_z_m": -1.2500000000000002e-07,
+          "control_area_or_length": 9e-14,
+          "limitation": null
+        },
+        "passed": true
+      }
+    },
+    "patterned_check": {
+      "period_um": 0.15,
+      "radial_step_nm": 50.0,
+      "propagation": {
+        "passed": false,
+        "status": "measured",
+        "complex_E_relative": 0.017713236864889327,
+        "complex_H_relative": 0.02118939532002693,
+        "distance_m": 7.500000000000001e-08,
+        "tolerance": 0.005,
+        "reference": "Independent FEM interpolation at the second plane; same solved model",
+        "diagnostics": {
+          "upward_propagating_E2_fraction": 2.9348532922948654e-07,
+          "discarded_grazing_E2_fraction": 0.0,
+          "grazing_count": 0,
+          "input_longitudinal_E_relative_residual": 0.1265910580677751,
+          "input_longitudinal_H_relative_residual": 0.059239104220157185,
+          "propagating_diagnostic_light_cone": "real(substrate_index)*k0",
+          "direction": "outgoing_downward_only",
+          "time_convention": "exp(+i omega t)",
+          "source_grid": "cell_centers"
+        }
+      },
+      "passed": false
+    },
+    "started_structure_tasks_including_build_failure": 14,
+    "started_polarization_solve_attempts": 14,
+    "successful_polarization_solves": 7,
+    "resource_stopped_attempts": 6,
+    "mesh_mapping_failures": 1,
+    "port_API_build_failures": 1,
+    "resource_limit_finding": "Third-order patterned tests stopped even with OOC/low-memory assembly. Final bounded attempt6GB/reserve1.5GB stopped at sampled6.410GB; no more local retries.",
+    "review": "Independent primary-source/API research and incident-audit implementation; final whole-change self-review after reviewer service quota exhaustion."
+  },
+  "dimensional_depth_diagnostics": {
+    "date": "2026-12-05 Asia/Shanghai",
+    "status": "field_cross_checks_pass_but_dense_incident_audit_failed_radial_disk_failed",
+    "report": "docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md",
+    "summary_directory": "results/dimensional_depth_summary_20261205_225238_d5043edb",
+    "production_authorized": false,
+    "strip_3d_directory": "results/dimensional_depth_20261205_223537_6ffdd4b2",
+    "strip_2d_reference_directory": "results/dimensional_depth_20261205_223710_e6e6bb36",
+    "disk500_directory": "results/dimensional_depth_20261205_223033_e6bf4c82",
+    "disk1000_directory": "results/dimensional_depth_20261205_223235_80a4c74d",
+    "strip_3d_E_H_plane_relative": [
+      0.0008320136995894446,
+      0.0010601073050650642
+    ],
+    "strip_3d_vs_2d_max_E_H_relative": [
+      0.0009394741412037188,
+      0.0014392782116543425
+    ],
+    "strip_3d_vs_RCWA161_max_E_H_relative": [
+      0.0011648553262933775,
+      0.0016579872101853844
+    ],
+    "strip_dense_incident_field_error_max": 0.004689532842368275,
+    "strip_closed_balance_relative": 0.0007037520214187951,
+    "disk_depth_nm": [
+      250,
+      500,
+      1000
+    ],
+    "disk_fixed_planes_E_relative": [
+      0.017599203294528812,
+      0.015466415032952563,
+      0.016102216115745253
+    ],
+    "disk_fixed_planes_H_relative": [
+      0.021369608932393695,
+      0.019454852585257212,
+      0.020821437458615144
+    ],
+    "disk_deepest_pairs_not_fixed": true,
+    "boundary_isolation_limitation": "Absolute mesh sizes kept, automatic tetrahedral remesh changes local elements; same-local-mesh boundary-only convergence not established.",
+    "extra_failed_2d_TE_incident_field_error": 0.5525857016298447,
+    "started_model_tasks": 9,
+    "successful_polarization_solves": 10,
+    "resource_stopped_tasks": 2,
+    "successful_peak_rss_bytes_max": 4923506688,
+    "failed_sampled_rss_bytes_max": 5632012288,
+    "review": "Independent read-only review; two guard findings fixed with RED-to-GREEN regressions (uniform override and legacy excitation).",
+    "further_local_scale_expansion": false,
+    "strip_complete_benchmark_accepted": false,
+    "strip_128grid_directory": "results/dimensional_depth_extract_20261205_224919_4b8992b7",
+    "strip_128grid_incident_E_relative": [
+      0.005432131498785039,
+      0.0030051138560920976,
+      0.00910107227714772
+    ],
+    "strip_128grid_E_H_plane_relative": [
+      0.0008694221888695929,
+      0.0012164294302382246
+    ],
+    "strip_source_sampling_converged": false
+  }
+}

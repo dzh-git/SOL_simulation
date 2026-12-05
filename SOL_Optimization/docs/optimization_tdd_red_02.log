@@ -1,0 +1,11 @@
+........................F..                                              [100%]
+================================== FAILURES ===================================
+___________ test_invalid_noniterable_initial_is_a_clear_value_error ___________
+tests\test_search.py:155: in test_invalid_noniterable_initial_is_a_clear_value_error
+    search.optimize(None, analytic_count_ones)
+solopt\optimization\search.py:392: in optimize
+    initial = [initial_patterns] if isinstance(initial_patterns, str) else list(initial_patterns)
+E   TypeError: 'NoneType' object is not iterable
+=========================== short test summary info ===========================
+FAILED tests/test_search.py::test_invalid_noniterable_initial_is_a_clear_value_error
+1 failed, 26 passed in 0.74s

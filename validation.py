@@ -4,7 +4,7 @@ import copy
 import json
 import logging
 import numpy as np
-from configuration import write_json
+from configuration import write_json,normalize_optional_defaults
 from illumination import beam_modes,slab_transmitted_modes,MODES,Z0
 from vector_asm import VectorASM,reconstruct,propagate_run,modal_power
 
@@ -20,7 +20,7 @@ def prepare_case_directory(dest,cfg):
     dest=Path(dest); dest.mkdir(parents=True,exist_ok=True)
     path=dest/'config_snapshot.json'
     if path.exists():
-        old=json.loads(path.read_text(encoding='utf-8'))
+        old=normalize_optional_defaults(json.loads(path.read_text(encoding='utf-8')))
         if any(old[k]!=cfg[k] for k in ('geometry','materials','illumination','simulation')):
             raise ValueError(f'Cannot resume {dest.name}: configuration mismatch')
         write_json(dest/'postprocess_config.json',cfg)
@@ -59,8 +59,15 @@ def comparison(out,cfg,reference):
 def compare_extended(short_dir,long_dir,cfg):
     d=load_near(short_dir); p=cfg['propagation']; N=p['grid_size']; dx=p['grid_step_nm']*1e-9
     axis=(np.arange(N)-N//2)*dx
-    E,H=reconstruct(d,axis,axis,p['edge_taper_fraction'])
-    asm=VectorASM(E,H,dx,cfg['illumination']['wavelength_nm']*1e-9,cfg['materials']['exit_n'],p['zero_padding_factor'])
+    if p.get('method','fft')=='hankel':
+        from vector_hankel import modal_plane_propagator
+        propagate=modal_plane_propagator(d,axis,cfg)
+    else:
+        from vector_asm import check_array_memory
+        check_array_memory(N,p['zero_padding_factor'])
+        E,H=reconstruct(d,axis,axis,p['edge_taper_fraction'])
+        asm=VectorASM(E,H,dx,cfg['illumination']['wavelength_nm']*1e-9,cfg['materials']['exit_n'],p['zero_padding_factor'])
+        propagate=lambda dz:asm.propagate(dz,p['evanescent'],p['directions'])
     parts=[]
     for m in MODES:
         with np.load(Path(long_dir)/f'mode_{m:+d}.npz') as f:
@@ -74,7 +81,7 @@ def compare_extended(short_dir,long_dir,cfg):
                    'E':np.array([part['observations'][zi,:3] for part in parts]),
                    'H':np.array([part['observations'][zi,3:] for part in parts])}
         Er,Hr=reconstruct(reference,axis,axis)
-        Ep,Hp=asm.propagate(float(z-d['z_m']),p['evanescent'],p['directions'])
+        Ep,Hp=propagate(float(z-d['z_m']))
         Ir,Ip=np.sum(abs(Er)**2,axis=0),np.sum(abs(Ep)**2,axis=0)
         normalized=relative_error(Ip[mask]/Ir[mask].max(),Ir[mask]/Ir[mask].max())
         results.append({'z_m':float(z),'complex_E_relative_error':relative_error(Ep[:,mask],Er[:,mask])['relative'],
@@ -95,11 +102,18 @@ def compare_sensitivity(nominal_dir,variant_dir,nominal_cfg,variant_cfg):
     for path,config in ((nominal_dir,nominal_cfg),(variant_dir,variant_cfg)):
         d=load_near(path); pp=config['propagation']; nn=pp['grid_size']; dd=pp['grid_step_nm']*1e-9
         ax=(np.arange(nn)-nn//2)*dd
-        E,H=reconstruct(d,ax,ax,pp['edge_taper_fraction'])
-        asm=VectorASM(E,H,dd,config['illumination']['wavelength_nm']*1e-9,config['materials']['exit_n'],pp['zero_padding_factor'])
+        if pp.get('method','fft')=='hankel':
+            from vector_hankel import modal_plane_propagator
+            propagate=modal_plane_propagator(d,ax,config)
+        else:
+            from vector_asm import check_array_memory
+            check_array_memory(nn,pp['zero_padding_factor'])
+            E,H=reconstruct(d,ax,ax,pp['edge_taper_fraction'])
+            asm=VectorASM(E,H,dd,config['illumination']['wavelength_nm']*1e-9,config['materials']['exit_n'],pp['zero_padding_factor'])
+            propagate=lambda dz:asm.propagate(dz,pp['evanescent'],pp['directions'])
         planes=[]
         for z in np.asarray(nominal_cfg['validation']['observation_z_nm'])*1e-9:
-            e,h=asm.propagate(float(z-d['z_m']),pp['evanescent'],pp['directions'])
+            e,h=propagate(float(z-d['z_m']))
             if nn!=N or dd!=dx:
                 points=np.stack([Y[mask],X[mask]],axis=-1)
                 e=np.array([RegularGridInterpolator((ax,ax),v,bounds_error=True)(points) for v in e])
@@ -140,6 +154,10 @@ def validate(cfg,out,level='full'):
         report['tests']['unit_tests']={'returncode':result.returncode,'output':result.stdout.strip()}; save()
         if result.returncode: raise RuntimeError('Offline tests failed')
         return report
+    from vector_asm import check_array_memory
+    p=cfg['propagation']
+    check_array_memory(p['grid_size'],p['zero_padding_factor'] if p.get('method','fft')=='fft' else 1,
+                       kind='FFT' if p.get('method','fft')=='fft' else 'Cartesian display')
     run_check(out/'environment',cfg=cfg)
     client=start_client(cfg)
     def case(name,config):
@@ -227,8 +245,12 @@ def validate(cfg,out,level='full'):
                                     'sensitivity_to_nominal':compare_sensitivity(rings,rings,cfg,config)})
                 report['tests']['6_convergence']=convergence.copy(); save()
         if report['tests']['5_COMSOL_vs_vector_ASM']['intensity_target_pass']:
-            from vector_hankel import benchmark_run
-            report['tests']['7_vector_modal_Hankel']={name:benchmark_run(path,config) for name,path,config in [('uniform',u,uniform),('substrate',sub,slab),('rings',rings,cfg)]}
+            if cfg['propagation'].get('method','fft')=='hankel':
+                report['tests']['7_vector_modal_Hankel']={'status':'COMSOL comparison used Hankel propagation; full-aperture FFT benchmark not automatically allocated',
+                    'reason':'Use a separate safe full-source FFT configuration for cross-method benchmarking'}
+            else:
+                from vector_hankel import benchmark_run
+                report['tests']['7_vector_modal_Hankel']={name:benchmark_run(path,config) for name,path,config in [('uniform',u,uniform),('substrate',sub,slab),('rings',rings,cfg)]}
         report['tests']['validation_scope']={'status':'completed measured suite','hankel_method':'optional vector modal direct quadrature, separately compared with FFT; large-SOL efficiency remains unverified',
                                            'power_interpretation':'Finite-aperture top-plane transmission on a fixed homogeneous-air flux cylinder; closed balance includes net side power; no infinite-aperture extrapolation'}
         save()

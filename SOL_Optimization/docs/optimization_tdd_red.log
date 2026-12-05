@@ -1,0 +1,124 @@
+FFFFFFFFFFFFFFFFFFFFFFFF                                                 [100%]
+================================== FAILURES ===================================
+_______ test_dbs_improves_to_enumerable_binary_optimum_and_deduplicates _______
+tests\test_search.py:24: in test_dbs_improves_to_enumerable_binary_optimum_and_deduplicates
+    result = search.optimize(["0000", "0000"], evaluate, iterations=3, seed=405)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_______ test_missing_candidates_are_pending_without_numerical_penalties _______
+tests\test_search.py:43: in test_missing_candidates_are_pending_without_numerical_penalties
+    result = search.optimize(["00"], evaluate, iterations=3)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+___________ test_all_unavailable_initial_patterns_stop_with_no_best ___________
+tests\test_search.py:55: in test_all_unavailable_initial_patterns_stop_with_no_best
+    result = search.optimize(["00", "01", "00"], evaluate, algorithm="ga", iterations=4)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_evaluation_errors_other_than_missing_responses_propagate ________
+tests\test_search.py:67: in test_evaluation_errors_other_than_missing_responses_propagate
+    search.optimize(["00"], broken)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_____ test_nsga2_preserves_extremes_by_rank_and_crowding_not_scalar_score _____
+tests\test_search.py:78: in test_nsga2_preserves_extremes_by_rank_and_crowding_not_scalar_score
+    result = search.optimize(list(objectives), evaluate, algorithm="nsga2",
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_________ test_seed_reproducibility_and_unique_scalar_evaluation[dbs] _________
+tests\test_search.py:93: in test_seed_reproducibility_and_unique_scalar_evaluation
+    first = search.optimize(["00000", "01010"], evaluate, algorithm=algorithm,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_________ test_seed_reproducibility_and_unique_scalar_evaluation[sa] __________
+tests\test_search.py:93: in test_seed_reproducibility_and_unique_scalar_evaluation
+    first = search.optimize(["00000", "01010"], evaluate, algorithm=algorithm,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_________ test_seed_reproducibility_and_unique_scalar_evaluation[ga] __________
+tests\test_search.py:93: in test_seed_reproducibility_and_unique_scalar_evaluation
+    first = search.optimize(["00000", "01010"], evaluate, algorithm=algorithm,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_seed_reproducibility_and_unique_scalar_evaluation[bpso] _________
+tests\test_search.py:93: in test_seed_reproducibility_and_unique_scalar_evaluation
+    first = search.optimize(["00000", "01010"], evaluate, algorithm=algorithm,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_seed_reproducibility_and_unique_scalar_evaluation[nsga2] ________
+tests\test_search.py:93: in test_seed_reproducibility_and_unique_scalar_evaluation
+    first = search.optimize(["00000", "01010"], evaluate, algorithm=algorithm,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+__ test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[dbs] __
+tests\test_search.py:106: in test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state
+    full = search.optimize(initial, analytic_count_ones, iterations=6, **common)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+__ test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[sa] ___
+tests\test_search.py:106: in test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state
+    full = search.optimize(initial, analytic_count_ones, iterations=6, **common)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+__ test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[ga] ___
+tests\test_search.py:106: in test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state
+    full = search.optimize(initial, analytic_count_ones, iterations=6, **common)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_ test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[bpso] __
+tests\test_search.py:106: in test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state
+    full = search.optimize(initial, analytic_count_ones, iterations=6, **common)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+_ test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[nsga2] _
+tests\test_search.py:106: in test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state
+    full = search.optimize(initial, analytic_count_ones, iterations=6, **common)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_wrong_checkpoint_signature_is_rejected_before_evaluation ________
+tests\test_search.py:119: in test_wrong_checkpoint_signature_is_rejected_before_evaluation
+    search.optimize(["00"], analytic_count_ones, iterations=1,
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial0-kwargs0] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial1-kwargs1] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial2-kwargs2] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial3-kwargs3] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial4-kwargs4] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial5-kwargs5] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_invalid_search_contracts_are_rejected[initial6-kwargs6] _________
+tests\test_search.py:136: in test_invalid_search_contracts_are_rejected
+    search.optimize(initial, analytic_count_ones, **kwargs)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+________ test_pending_initial_can_be_resumed_after_library_completion _________
+tests\test_search.py:145: in test_pending_initial_can_be_resumed_after_library_completion
+    partial = search.optimize(["00"], missing, iterations=2, checkpoint_path=checkpoint)
+E   AttributeError: module 'solopt.optimization.search' has no attribute 'optimize'
+=========================== short test summary info ===========================
+FAILED tests/test_search.py::test_dbs_improves_to_enumerable_binary_optimum_and_deduplicates
+FAILED tests/test_search.py::test_missing_candidates_are_pending_without_numerical_penalties
+FAILED tests/test_search.py::test_all_unavailable_initial_patterns_stop_with_no_best
+FAILED tests/test_search.py::test_evaluation_errors_other_than_missing_responses_propagate
+FAILED tests/test_search.py::test_nsga2_preserves_extremes_by_rank_and_crowding_not_scalar_score
+FAILED tests/test_search.py::test_seed_reproducibility_and_unique_scalar_evaluation[dbs]
+FAILED tests/test_search.py::test_seed_reproducibility_and_unique_scalar_evaluation[sa]
+FAILED tests/test_search.py::test_seed_reproducibility_and_unique_scalar_evaluation[ga]
+FAILED tests/test_search.py::test_seed_reproducibility_and_unique_scalar_evaluation[bpso]
+FAILED tests/test_search.py::test_seed_reproducibility_and_unique_scalar_evaluation[nsga2]
+FAILED tests/test_search.py::test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[dbs]
+FAILED tests/test_search.py::test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[sa]
+FAILED tests/test_search.py::test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[ga]
+FAILED tests/test_search.py::test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[bpso]
+FAILED tests/test_search.py::test_checkpoint_resume_matches_uninterrupted_rng_and_algorithm_state[nsga2]
+FAILED tests/test_search.py::test_wrong_checkpoint_signature_is_rejected_before_evaluation
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial0-kwargs0]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial1-kwargs1]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial2-kwargs2]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial3-kwargs3]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial4-kwargs4]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial5-kwargs5]
+FAILED tests/test_search.py::test_invalid_search_contracts_are_rejected[initial6-kwargs6]
+FAILED tests/test_search.py::test_pending_initial_can_be_resumed_after_library_completion
+24 failed in 0.22s

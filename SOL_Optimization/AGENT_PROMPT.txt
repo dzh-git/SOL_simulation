@@ -1,0 +1,14 @@
+请接手本目录完整SOL项目。先读AGENTS.md、AGENT_START_HERE.md、docs/task_specification.md、PROJECT_STATUS.json、README.md、RESULTS_REPORT.html、docs/NONZERO3D_REPAIR.md和开发日志。先校验包内DELIVERY_MANIFEST.json、依赖与新机器资源，不重新询问已确认参数。物理为160um方形周期、100nm径向编码、150nm GaN浮雕、405nm均匀x偏振从空气向-z入射、GaN半空间内部350um焦深从z0量起；n2.544217266837/kappa0，忽略背面反射。所有FEM只用Python mph/Java client-server，禁止MATLAB/GUI或许可证/DLL修改。
+
+最新结果：原0.2/0.3um均匀非零三维基准已修复，E约0.000080%、H0.1267%、实际第二面传播约0.0639%，实际入射与闭合功率均过0.5%。原链路实际入射复幅/功率不符设定，使用全场周期端口、正确Pin/z0相位和完整传播级替换。新配置显式reference3d_excitation=periodic_ports，历史缺字段文件保持scattered_legacy解释，协议3不继承旧门槛。先复现configs/nonzero3d_uniform_0p2_control.json的11和nonzero3d_uniform_control.json的111；uniform_swept仅全零/全一，不用于环形图案。
+
+最新请再读docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md。200nm周期中心50nm条带沿y挤出，三维二阶xz截面扫掠加密后，实际100→175nm面传播E/H0.0832/0.1060%；与二维TM和独立RCWA场对照均过0.5%，含±1非零传播级；但128网格两个空气面源审计失败，完整条带基准仍未验收。该通过不覆盖曲率、方形缝角或局部近似；二维TE实际源仍失败。圆盘底部250/500/1000nm与同解多组75nm面间距已做，完整场仍1.5%–2.4%，不靠继续加深或过滤非零倏逝级绕过门槛。域深变化使用相同绝对尺寸规则但自动重网格，尚非严格固定局部网格；下一步可先固定界面块网格，只延伸下面均匀GaN扫掠块，再做截面/轴向与高阶参考收敛。
+
+非均匀径向三维仍未验收。此前三阶多种存储/低内存策略受本机RAM保护停止，最后一次6GB/系统保留1.5GB也终止。不在原电脑重复。你在高性能机器先预检，复制nonzero3d_patterned_lowmem.json显式设置足够资源预算，独立验证一个standard网格非均匀小例，固定物理切面分别检查网格/端口距离/倏逝尾及实际入射E/H。对圆环与周期面相切的几何独立检查匹配网格，不把属性值当作实测失败。
+
+K1/K2/K4局部输出场模型仍失败。固定K4中央九位、只翻转更远八位的全波及独立RCWA一致得到TE/TM电场差约32.2/11.6%，不得扩大穷举库或换优化器绕过门槛。区分局部等效源响应和全局辐射，必要时实现/验证迭代域耦合、散射算子或分层Green方案；1D RCWA只是独立条带参考。
+
+代码已包含COMSOL、独立矢量衍射、数据库、增量缓存和DBS/SA/GA/BPSO/NSGA-II。run.py configure或JSON修改焦深、材料、位宽/高度、周期等；run.py propagate可单独读取真实近场。所有新配置新目录，保留原始MPH、完整复E/H、空气源面、失败、侧通量/吸收来源/闭合余额与签名。只有全部物理关口通过后才在高性能机器扩库、正式160um/350um设计与公平优化比较。未经有效焦区扫描，焦点/FWHM保持null。完成每阶段测试、图像检查、状态/日志/简明报告、打包搬移校验，不把均匀通过当作非均匀或正式器件通过。
+
+
+最新密采样补充：条带三维与二维TM/RCWA场对照通过，但同一MPH的128网格空气面源审计z225/275/350nm为0.543/0.301/0.910%，两个面失败，完整条带基准仍未验收。128网格传播E/H0.0869/0.1216%仍过0.5%。不要把64网格源审计通过当作采样收敛。先查非零倏逝级中的有限元导数/插值残差；零阶源幅相与功率误差很小，与旧零阶照明错误区分。新提取用tools/check_dimensional_depth.py --source-job <实际attempt目录> --dense-grid，不增加FEM求解。详见docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md。

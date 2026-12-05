@@ -32,7 +32,8 @@ def validate_analysis_provenance(out,cfg):
     out=Path(out); source=out/'propagation_config.json'
     if not source.exists(): source=out/'config_snapshot.json'
     if not source.exists(): raise ValueError('Run propagate before analyze: missing propagation provenance')
-    original=json.loads(source.read_text(encoding='utf-8'))
+    from configuration import normalize_optional_defaults
+    original=normalize_optional_defaults(json.loads(source.read_text(encoding='utf-8')))
     analysis_only={'signal_radius_nm','background_inner_radius_nm','background_outer_radius_nm','observation_half_width_nm'}
     if any(original['propagation'][key]!=value for key,value in cfg['propagation'].items() if key not in analysis_only):
         raise ValueError('Propagation/focus parameters changed; run --stage propagate before analyze')
