@@ -1,0 +1,27 @@
+{
+  "kind": "planar",
+  "pattern": "01000111110000010",
+  "uniform": false,
+  "description": "Input-only17-bit strip for the bounded self-consistent VIE/RCWA validation; no stored fields or COMSOL required",
+  "config": {
+    "physics": {
+      "wavelength_nm": 405.0,
+      "incident_n": 1.0,
+      "substrate_n": 2.544217266837,
+      "substrate_kappa": 0.0,
+      "ring_n": 2.544217266837,
+      "ring_kappa": 0.0,
+      "amplitude_V_per_m": 1.0
+    },
+    "geometry": {
+      "period_um": 2.3,
+      "cell_width_nm": 100.0,
+      "ring_height_nm": 150.0
+    },
+    "comsol": {
+      "strip_boundary": "periodic_supercell",
+      "supercell_cells": 17,
+      "guard_nm": 300.0
+    }
+  }
+}

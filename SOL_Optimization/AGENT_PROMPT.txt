@@ -1,3 +1,5 @@
+最新本机阶段（12/6）：docs/SELF_CONSISTENT_STRIP.md已通过指定前两项。输入独立VIE对A/B及两个留出编码的TE/TM外部复E/H最坏0.106%、非零谱0.07331%，通过1%阶段目标；新增显式二维TE端口入口的平界面/条带源审计0.01264%/0.009005%，通过0.5%。仅2个新二维TE求解，无3D任务。原型仅全局1D，不是已验证的三维分块模型；内部电流自身误差、旧默认源/库、径向3D与160um/350um正式设计不自动验收。
+
 最新12/6：docs/MODAL_CURRENT_DIAGNOSTICS.md已完成，无新FEM求解。128网格原源审计仍失败，纯E非零TM残差约0.01%仅作诊断；11阶积分仍见E/H不一致，不代替全谱验收。独立RCWA复现中央九位电流变化的TE27.4747%、TM13.7129% E0贡献；这不是自洽全局耦合求解器。先复现这些诊断，再在高内存机器固定界面块网格做参考；不扩失败局部库或正式优化。
 
 请接手本目录完整SOL项目。先读AGENTS.md、AGENT_START_HERE.md、docs/task_specification.md、PROJECT_STATUS.json、README.md、RESULTS_REPORT.html、docs/NONZERO3D_REPAIR.md和开发日志。先校验包内DELIVERY_MANIFEST.json、依赖与新机器资源，不重新询问已确认参数。物理为160um方形周期、100nm径向编码、150nm GaN浮雕、405nm均匀x偏振从空气向-z入射、GaN半空间内部350um焦深从z0量起；n2.544217266837/kappa0，忽略背面反射。所有FEM只用Python mph/Java client-server，禁止MATLAB/GUI或许可证/DLL修改。

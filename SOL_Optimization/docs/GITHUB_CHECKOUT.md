@@ -29,3 +29,6 @@ python tools/run_small_comsol_case.py --config configs/nonzero3d_uniform_control
 - K1/K2/K4局部总场拼接近似失败。源码完整不授权正式优化，尚无经验证的160μm器件或350μm焦点。
 
 后续流程与可复制提示词见`AGENT_START_HERE.md`、`AGENT_PROMPT.txt`。修改焦深、材料或几何使用`run.py configure`或新JSON；修改后新建任务，不覆盖历史快照。
+
+
+12/6新增：源码克隆可直接运行 `python tools/check_self_consistent.py --task configs/self_consistent_strip_task.json`，只需Python依赖，不需COMSOL或历史场数据。输入模板只含结构/材料/入射；RCWA仅在全部预测冻结后用于独立参考。二维TE真实源验证另用tools/check_2d_te_source.py，需本机COMSOL有效许可证。详见SELF_CONSISTENT_STRIP.md。

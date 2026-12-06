@@ -1,5 +1,7 @@
 # Periodic substrate SOL implementation rules
 
+最新本机阶段（12/6）：[自洽条带与二维TE验证](docs/SELF_CONSISTENT_STRIP.md)已通过指定前两项。输入独立VIE对A/B及两个留出编码的TE/TM外部复E/H最坏0.106%、非零谱0.07331%，通过1%阶段目标；新增显式二维TE端口入口的平界面/条带源审计0.01264%/0.009005%，通过0.5%。仅2个新二维TE求解，无3D任务。原型仅全局1D，不是已验证的三维分块模型；内部电流自身误差、旧默认源/库、径向3D与160um/350um正式设计不自动验收。
+
 最新12/6：[同场双分解、原MPH逐阶积分与极化电流复核](docs/MODAL_CURRENT_DIAGNOSTICS.md)已完成，无新FEM求解。128网格原源审计仍失败，纯E非零TM残差约0.01%仅作诊断；11阶积分仍见E/H不一致，不代替全谱验收。独立RCWA复现中央九位电流变化的TE27.4747%、TM13.7129% E0贡献；这不是自洽全局耦合求解器。先复现这些诊断，再在高内存机器固定界面块网格做参考；不扩失败局部库或正式优化。
 
 - Begin with AGENT_START_HERE.md, docs/task_specification.md, PROJECT_STATUS.json, the chosen configs profile, README.md and docs/DEVELOPMENT_LOG.md. These confirmed parameters supersede historical parent-project inputs. AGENT_PROMPT.txt is the portable task brief.

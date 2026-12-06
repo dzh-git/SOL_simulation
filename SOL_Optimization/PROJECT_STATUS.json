@@ -2,8 +2,8 @@
   "date": "2026-12-06 Asia/Shanghai",
   "software_scope": "complete_with_bounded_validation_findings",
   "production_authorized": false,
-  "physics_acceptance": "uniform_nonzero3d_repaired; nonuniform3d_and_locality_failed_or_incomplete",
-  "source_tests_passed": 192,
+  "physics_acceptance": "uniform_nonzero3d_repaired; input_only_VIE1d_stage_passed; opt_in_2d_TE_small_controls_passed; patterned3d_and_legacy_locality_not_accepted",
+  "source_tests_passed": 209,
   "database_directories": [
     "database_local"
   ],
@@ -81,13 +81,13 @@
     "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
   },
   "next_agent_tasks": [
-    "Read docs/MODAL_CURRENT_DIAGNOSTICS.md. Reproduce retained-field dual TM splits and native selected-order projection. Resolve full-spectrum E/H inconsistency without substituting the E-only diagnostic for the 0.5% source gate.",
-    "Known-current RCWA partition reproduces central9 response changes (TE27.4747%, TM13.7129% E0). Build self-consistent block/global coupling, first validate original A/B and held-out strips. Existing partition tool is a diagnostic, not that solver.",
-    "Reproduce repaired0.2/0.3um uniform full-field periodic-port controls from docs/NONZERO3D_REPAIR.md; preserve actual incident E/H audits and protocol3.",
-    "On higher-RAM machine only: validate third-order standard-mesh patterned3D, then refine mesh and port buffer at fixed source/reference planes; current second-order patterned case fails and local high-order attempts were stopped.",
-    "Resolve periodic matching for tangential seam geometries before claiming real square SOL applicability; never apply uniform_swept to nonuniform rings.",
-    "Retain rejected K1/K2/K4 locality; develop/validate equivalent-source/global-radiation or iterative-domain coupling before any production optimizer.",
-    "Only after full compatible gates: formal160um/350um database/design/fair optimizer comparison, independent candidates and valid-focus scan before FWHM."
+    "Read docs/SELF_CONSISTENT_STRIP.md and docs/TE_SOURCE_REPAIR_20261206.md first. This local round completed only the first2tasks; no3D was started.",
+    "Extend independently held-out1D VIE tests and independently quantify internal-current error; measured exterior E/H/R/T already pass the1% prototype stage. Do not equate this global1D solver with a validated3D block surrogate.",
+    "Use explicit planar_ports source-audit entrypoint for new validated2D TE controls. Historical scattered-source/response signatures remain unchanged; a default migration requires separate compatible validation.",
+    "Deferred3D: only when scheduled within user scope, try one fixed-interface-node/connectivity depth comparison, order2/period<=0.3um/depth<=1um/RSS<=5.5GB/free>=1.5GB. Do not repeat old remeshed/deeper runs unchanged.",
+    "Keep the128-grid3D full-spectrum source failures and radial disk failures open; pureE and selected-order quadrature cannot substitute for the0.5% complete E/H gate.",
+    "Preserve failed legacy K1/K2/K4 output-plane locality. Develop block scattering plus global self-consistency from the validated1D equations, then independently validate curvature/seams/corners before replacing production gates.",
+    "Formal160um database/optimization and350um focal/FWHM scans remain unvalidated and outside this local round."
   ],
   "evidence": [
     "results/all_20261204_225919_63a01058",
@@ -153,7 +153,19 @@
     "results/modal_consistency_20261206_000319_ef59d854",
     "results/polarization_partition_20261206_000217_d994e78e",
     "results/modal_consistency_20261206_000727_d66e241b",
-    "results/modal_consistency_20261206_001103_158e908d"
+    "results/modal_consistency_20261206_001103_158e908d",
+    "results/self_consistent_te_probe_20261206_090910_92c594b3",
+    "results/self_consistent_tm_probe_20261206_091143_3d5d3c0d",
+    "results/self_consistent_validation_20261206_091353_17854043",
+    "results/self_consistent_validation_20261206_092051_a9b74d18",
+    "results/self_consistent_te_summary_20261206_092429_d7371ae3",
+    "results/te_boundary_readonly_20261206_090750_9f1fbdc7",
+    "results/te_boundary_readonly_20261206_090833_36fb8fb9",
+    "results/te_port_api_probe_20261206_090959_8947bc37",
+    "results/te_source_readonly_20261206_090530_b3697722",
+    "results/te_source_readonly_20261206_090609_e5a9bf95",
+    "results/te_source_repair_20261206_091339_e40d4970",
+    "results/te_source_repair_20261206_091449_2350f05b"
   ],
   "entrypoints": {
     "parameters": "python run.py configure --help",
@@ -168,7 +180,9 @@
     "diagnostic_report": "docs/DIAGNOSTIC_FOLLOWUP.md",
     "nonzero3d_repair": "docs/NONZERO3D_REPAIR.md",
     "dimensional_depth": "python tools/check_dimensional_depth.py --help",
-    "dimensional_depth_report": "docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md"
+    "dimensional_depth_report": "docs/DIMENSIONAL_DEPTH_DIAGNOSTICS.md",
+    "self_consistent_strip": "python tools/check_self_consistent.py --task configs/self_consistent_strip_task.json",
+    "opt_in_TE_source": "python tools/check_2d_te_source.py --help"
   },
   "diagnostic_followup": {
     "date": "2026-12-05 Asia/Shanghai",
@@ -623,5 +637,39 @@
     "RCWA_241_to321_max_change_percentage_points": 0.001596849067470041,
     "self_consistent_global_coupling_implemented": false,
     "review": "Independent read-only review; physical-width bug reproduced RED and fixed GREEN; request-construction regression also passed; no remaining important findings."
+  },
+  "self_consistent_te_validation": {
+    "date": "2026-12-06 Asia/Shanghai",
+    "status": "first_two_local_tasks_passed_in_stated_scope",
+    "report": "docs/SELF_CONSISTENT_STRIP.md",
+    "summary_directory": "results/self_consistent_te_summary_20261206_092429_d7371ae3",
+    "prototype_directory": "results/self_consistent_validation_20261206_092051_a9b74d18",
+    "te_flat_directory": "results/te_source_repair_20261206_091339_e40d4970",
+    "te_strip_directory": "results/te_source_repair_20261206_091449_2350f05b",
+    "new_FEM_solves": 2,
+    "new_FEM_polarization": "TE only,2D",
+    "new_3D_solves": 0,
+    "production_authorized": false,
+    "prototype_prediction_count": 32,
+    "prototype_final_cases": 8,
+    "prototype_stage_passed": true,
+    "prototype_E_H_max_relative": 0.0010599032442292174,
+    "prototype_nonzero_E_H_max_relative": 0.0007330682705761775,
+    "prototype_field_tolerance": 0.01,
+    "prototype_reference_convergence_tolerance": 0.001,
+    "prototype_self_convergence_tolerance": 0.005,
+    "prototype_internal_current_error_independently_validated": false,
+    "prototype_input_only_no_reference_fields": true,
+    "prototype_peak_rss_bytes": 846446592.0,
+    "TE_source_error_max_by_case": [
+      0.00012638883059321325,
+      9.005163858900788e-05
+    ],
+    "TE_source_tolerance": 0.005,
+    "TE_method": "opt_in full_field_2d_periodic_ports_all_propagating_modes",
+    "legacy_source_and_database_gates_upgraded": false,
+    "radial3d_validated": false,
+    "formal_focus_FWHM_validated": false,
+    "review": "Independent read-only review; RCWA convergence gate added with RED/GREEN regression; no remaining important findings."
   }
 }

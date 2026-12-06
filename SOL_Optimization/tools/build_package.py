@@ -17,7 +17,7 @@ def render(root,status):
     m=status['measured']
     text='''# SOL 项目简明交付报告
 
-2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**当前物理近似未通过验收，没有正式优化SOL或经验证的350μm焦点。**
+2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**自洽条带和新二维TE入口已通过本轮小规模目标；正式径向器件仍未验收，没有正式优化SOL或经验证的350μm焦点。**
 
 正式配置：160μm方形周期，405nm均匀x偏振平面波从空气向下入射；150nm GaN浮雕，100nm径向编码至方形角部（1132位）；GaN n=2.544217266837、κ=0。焦深350μm从衬底上表面量起。COMSOL只求近场，Python在均匀GaN半空间传播，忽略背面反射。小验证周期/目标盘/深度与正式器件不同。
 
@@ -33,6 +33,16 @@ def render(root,status):
 
 '''
     text+=f"完整新项目测试：**{status['source_tests_passed']}项通过**。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。\n\n"
+    prototype=status.get('self_consistent_te_validation')
+    if prototype:
+        text+='''## 最新：输入独立自洽条带与二维TE源通过小规模验证
+
+新Python体积分原型仅输入编码、材料和入射，自洽求解TE的Py或TM的Px/Pz。原A/B及两个预先固定的留出编码共32个预测，先冻结全部预测再计算RCWA参考；最终8个工况的完整E/H最坏0.106%、非零谱0.07331%，通过1%阶段目标。独立参考收敛、谐波/轴向收敛及R/T/闭合均检查；Python峰值约0.846GB。内部电流自身的独立误差尚未量化，未将外部场通过扩大为内部电流验收。
+
+新的显式二维TE全场周期端口入口按平界面000→50nm条带010串行实测，完整源最坏0.01264%/0.009005%，均过原0.5%；参考复E/H、实际功率及面传播也通过。仅新增2个二维TE求解，无三维任务。历史默认源/旧库不自动升级。非均匀径向三维、旧局部近似、正式160μm优化及350μm焦点/FWHM仍未验收。
+
+'''
+        text+=f"[完整方法、适用范围与命令](docs/SELF_CONSISTENT_STRIP.md) · [本轮图表]({prototype['summary_directory']}/report.html) · [二维TE修复](docs/TE_SOURCE_REPAIR_20261206.md)\n\n"
     modal=status.get('modal_current_diagnostics')
     if modal:
         text+='''## 最新：原解双分解、逐阶积分与电流分区复核
@@ -140,6 +150,7 @@ def render(root,status):
     latest=f'<img src="{repair["summary_directory"]}/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准">' if repair else ''
     if depth:latest=f'<img src="{depth["summary_directory"]}/comparison.png" alt="二维等价与衬底深度实际对照">'+latest
     if modal:latest=f'<img src="{modal["summary_directory"]}/diagnostics.png" alt="保存场的双分解与圆盘频谱平台">'+latest
+    if prototype:latest=f'<img src="{prototype["summary_directory"]}/validation.png" alt="自洽条带和实际二维TE验证">'+latest
     parts.append(latest+'<img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>')
     (root/'RESULTS_REPORT.html').write_text('\n'.join(parts),encoding='utf8')
 
