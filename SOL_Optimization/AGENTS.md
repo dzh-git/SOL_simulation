@@ -1,5 +1,7 @@
 # Periodic substrate SOL implementation rules
 
+最新递推/压缩（12/6）：先读 docs/RECURSIVE_VIE.md 与 PROJECT_STATUS.json/recursive_vie_validation。本轮0新增FEM；递推与dense同网格输出差<=2.98e-14，A/B峰值约970→579MB，但无普遍加速。材料裁剪等价；镜像要求显式symmetric Nyquist，其离散变化单列；Legendre8基在A/B/C图上变化<0.000514%。2.3μm A/B96→128图变化1.509%/1.792%，仅自收敛/实测排序。4.6μm实际完成/停止情况见最新报告。160μm只做解析复谱CZT验证，不是真实器件；当前仍展开完整轴向工作区，单向量6.21GB，不启动真实1132位。下一步直接投影/流式轴向作用，或径向环带+边角基，先用留出小编码检验。使用run_recursive_validation.bat复现/保存数据重绘，遵守5.5GB/1.5GB、单任务串行；不要退回旧K拼接或重新收敛完整TM作为前置。以下内容是历史阶段，冲突时以本段及最新用户范围为准。
+
 最新输出验收（12/6）：[出射传播级与设计面](docs/OUTPUT_OBSERVABLES.md)取代完整内部电流作为推进前置条件。新增2个二阶200nm圆盘FEM：两网格350μm图变化0.2645%；新输入独立全局3D Python原型对FEM图误差0.2674%。2.3μm三维径向A/B的64→96网格图变化4.05%/3.25%，两目标排序稳定，仅为自收敛。160μm确定1132位输入已保存，但可信快速全口径模型和正式设计面仍未完成；下一步优先降阶/压缩全局3D求解，不回到完整TM电流预算，不用失败薄元件或旧K拼接补结果。
 
 以下为历史阶段记录，遇到冲突以最新用户输出协议和PROJECT_STATUS.json/output_observable_validation为准。

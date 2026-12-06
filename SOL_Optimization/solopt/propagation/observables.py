@@ -62,15 +62,19 @@ class DownwardOrders:
         return cls.from_components(m.qx.ravel(),m.qy.ravel(),m.total_E.reshape(3,-1),
             m.total_H.reshape(3,-1),period_m,wavelength_m,index,source_depth_m)
 
-    def fields_at(self,target_depth_m,x_m,y_m):
+    def fields_at(self,target_depth_m,x_m,y_m,method='auto',spectral_shape=None):
         d=float(target_depth_m)-self.source_depth_m
         if not np.isfinite(d) or d<0:raise ValueError('Target depth must not precede source depth')
         x,y=np.asarray(x_m,float),np.asarray(y_m,float)
         if any(a.ndim!=1 or not a.size or not np.isfinite(a).all() for a in (x,y)):
             raise ValueError('Finite nonempty1D observation axes required')
+        if method not in ('auto','direct','czt'):raise ValueError('auto/direct/czt evaluator required')
+        if method=='czt' or (method=='auto' and len(self.qx)>8192):
+            from .spectral_grid import czt_order_fields
+            return czt_order_fields(self,target_depth_m,x,y,spectral_shape)
         # This compact evaluator is for small modal sets; the production
         # dense-grid CZT remains in periodic.py.
-        if len(self.qx)*min(len(x),len(y))*16>512e6:
+        if len(self.qx)*min(len(x),len(y))*16>512e6 or len(x)*len(y)*96>512e6:
             raise ValueError('Use dense FFT/CZT for this observation memory budget')
         phase=np.exp(-1j*self.beta*d)
         bx=np.exp(-1j*self.qx[:,None]*x);by=np.exp(-1j*self.qy[:,None]*y)

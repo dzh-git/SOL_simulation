@@ -23,9 +23,15 @@ def main():
     parser.add_argument('--pattern');parser.add_argument('--grid-xy',type=int,default=48)
     parser.add_argument('--z-cells',type=int,default=32);parser.add_argument('--preflight-only',action='store_true')
     parser.add_argument('--max-iterations',type=int,default=300)
+    parser.add_argument('--axial-kernel',choices=['dense','recursive'],default='recursive')
+    parser.add_argument('--material-only',action='store_true');parser.add_argument('--mirror',action='store_true')
+    parser.add_argument('--basis-size',type=int);parser.add_argument('--gmres-restart',type=int,default=30)
+    parser.add_argument('--nyquist-policy',choices=['legacy','symmetric'],default='legacy')
+    parser.add_argument('--preconditioner',choices=['diagonal','column'],default='diagonal')
     a=parser.parse_args();cfg=load_config(a.config);p=cfg['physics'];si=cfg['si'];root=Path(__file__).resolve().parents[1]
     require_lossless_physics(p)
-    if not 30<=a.max_iterations<=900:parser.error('max-iterations must be30..900 for bounded local work')
+    if not 30<=a.max_iterations<=1800:parser.error('max-iterations must be30..1800 for bounded local work')
+    if a.mirror and a.nyquist_policy!='symmetric':parser.error('--mirror requires explicit --nyquist-policy symmetric')
     code=a.pattern or cfg['geometry']['binary_pattern'] or fresnel_pattern(si['period_m'],si['cell_width_m'],si['wavelength_m'],p['substrate_n'],si['focal_depth_m'])
     if len(code)!=cell_count(si['period_m'],si['cell_width_m']) or set(code)-{'0','1'}:parser.error('Explicit code must reach square corners')
     cfg['geometry']['binary_pattern']=code
@@ -34,26 +40,32 @@ def main():
     # accuracy may require a finer grid than this necessary lower bound.
     minimum=int(np.floor(2*si['period_m']*p['substrate_n']/si['wavelength_m']))+1
     n=max(minimum,a.grid_xy);nz=a.z_cells
-    kernels=5*n*n*nz*nz*16;vector=3*n*n*nz*16
+    legacy_kernels=5*n*n*nz*nz*16
+    kernels=legacy_kernels if a.axial_kernel=='dense' else 3*n*n*16
+    vector=3*n*n*nz*16;rank=nz if a.basis_size is None else a.basis_size
+    coefficient_vector=3*n*n*rank*16
     estimate={'source_grid_requested':a.grid_xy,'minimum_propagating_Nyquist_grid':minimum,
         'necessary_step_m':si['period_m']/minimum,'kernel_storage_bytes_at_required_grid':kernels,
         'one_complex_vector_bytes':vector,'GMRES32_vector_bytes':32*vector,
-        'estimate_scope':'Current uncompressed axial kernels, complex128; Nyquist is necessary not sufficient for geometry accuracy',
-        'bounded_implementation_max_grid':96,'full160um_model_validated':False,
+        'legacy_dense_kernel_storage_bytes':legacy_kernels,'axial_kernel':a.axial_kernel,
+        'basis_vector_bytes_before_material_or_mirror':coefficient_vector,
+        'expanded_grid_working_set_upper_estimate_bytes':9*vector,
+        'estimate_scope':'Recursive kernels remove axial-square storage; current action still expands full physicalz grid. Nyquist is necessary not sufficient for geometry accuracy.',
+        'bounded_implementation_max_grid':256,'full160um_model_validated':False,
         'thin_element_fallback_allowed':False,'formal_optimization_authorized':False}
     write_json(out/'preflight.json',estimate)
     if a.preflight_only:return
-    if minimum>a.grid_xy or a.grid_xy>96:
+    if minimum>a.grid_xy or a.grid_xy>256:
         write_json(out/'not_run.json',{'reason':'Small3D prototype cannot resolve this cell inside its bounded implementation. No substitute field generated.',**estimate})
         raise SystemExit('Preflight rejects unresolved/large geometry; see '+str(out/'preflight.json'))
-    if kernels+32*vector>1.4e9 or psutil.virtual_memory().available<kernels+32*vector+1.5e9:
-        raise MemoryError('Small-model budget must preserve1.5GB system memory')
+    if psutil.virtual_memory().available<1.5e9:raise MemoryError('Small-model budget must preserve1.5GB system memory')
     started=time.monotonic()
     try:
         solver=GridVIE(period_m=si['period_m'],wavelength_m=si['wavelength_m'],height_m=si['height_m'],
             incident_index=p['incident_n'],substrate_index=p['substrate_n'],relief_index=p['ring_n'],
             material_fraction=material_grid(cfg,code,a.grid_xy),z_cells=nz,amplitude=p['amplitude_V_per_m'],
-            max_iterations=a.max_iterations)
+            max_iterations=a.max_iterations,axial_kernel=a.axial_kernel,material_only=a.material_only,mirror=a.mirror,
+            basis_size=a.basis_size,gmres_restart=a.gmres_restart,nyquist_policy=a.nyquist_policy,preconditioner=a.preconditioner)
     except Exception:
         import traceback
         write_json(out/'failure.json',{'traceback':traceback.format_exc(),'seconds':time.monotonic()-started,

@@ -229,4 +229,14 @@ def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name+'.writing')
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
-    temporary.replace(path)
+    # Windows readers can briefly deny FILE_SHARE_DELETE on the old file.
+    # Keep the previous valid state intact and retry the same atomic replace;
+    # persistent ACL/permission failures still surface after a bounded wait.
+    import time
+    for attempt in range(11):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError:
+            if attempt==10:raise
+            time.sleep(.05)

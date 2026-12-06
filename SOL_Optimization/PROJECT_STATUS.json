@@ -1,19 +1,18 @@
 {
-  "date": "2026-12-06 Asia/Shanghai",
-  "software_scope": "legacy_stack_complete; output_validation_prototypes_implemented; full160um_reduced_forward_model_pending",
+  "date": "2026-12-06",
+  "software_scope": "legacy_stack_complete; recursive_axial_and_small_compressed3D_outputs_validated; full160um_projected_forward_model_pending",
   "production_authorized": false,
   "physics_acceptance": "output_observables_small1D_and3D_calibrated; radial2p3um_self_convergence; full160um_reduced_solver_and_design_plane_pending",
-  "source_tests_passed": 274,
+  "source_tests_passed": 298,
   "database_directories": [
     "database_local"
   ],
-  "local_new_solves_this_continuation": 2,
+  "local_new_solves_this_continuation": 0,
   "local_budget": {
-    "new_solves_limit": 2,
-    "3d_period_max_um": 0.3,
+    "new_FEM_solves_limit": 0,
     "worker_max_gb": 5.5,
     "system_reserve_min_gb": 1.5,
-    "scope": "output-observables round:2completed3D disk solves, no furtherFEM"
+    "scope": "Python-only recursive/compressed small-model pass; no COMSOL; conditional4.6um attempts capped900s each"
   },
   "original_plan_tasks": [
     {
@@ -82,13 +81,14 @@
     "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
   },
   "next_agent_tasks": [
-    "Read docs/OUTPUT_OBSERVABLES.md and configs/output_acceptance.json. User replaced fullinternal-current/evanescent prerequisites with output-specific validation; do not repeat old diagnostics.",
-    "Reuse independent small3D FEM and input-onlyGridVIE references; prioritize compressed/reduced globally coupled3D scattering model capable of160um repeated laptop evaluation.",
-    "Do not use thin phase mask or failedK stitching as fallback. Thin model output errors~99/114percent; large3D directVIE exceeds local memory.",
-    "Use deterministic configs/output_baseline_160um.json only after resolving fast-model validity/cost. First deliver credible350um2D power and eta500/1000 for this fixedcode; no such formal map exists yet.",
-    "Validate on held-out radial codes, square seams and multiple scales using outgoing complex modes, design-plane images, output-grid/reference change and measured rankings. Phase correction is global acrossallE/H/modes.",
-    "Optimize eta500 first only with a qualified model; report eta1000 and refine leading candidates. No rigorouserrorbounds means no certified order for closepairs.",
-    "Preserve allMPH/fullcomplexarrays/failures and current diagnostic records; no unvalidatedFWHM or claimed formalfocus."
+    "Read docs/RECURSIVE_VIE.md; reuse saved dense/recursive,8-rank,A/B128,4.6um and analytic160um spectrum evidence. Do not repeat completed FEM/current/depth tasks.",
+    "Use run_recursive_validation.bat with explicit local equivalence/compression/spectrum paths for zero-solve report replay, or --run-dir to hash-check resume. No-argument campaign recomputes bounded Python cases only.",
+    "Implement and verify projected/streamed axial action without physicalnz expansion; chi is z-independent and Q commutes with lateralFFT, allowing Q^H G(q) Q. Count rank workspaces and actualKrylov memory.",
+    "If scaling remains unsuitable, validate radial ring basis plus vector/angular and square-edge/corner corrections, retaining square-period globalcoupling. No scalar m0 or failed thin/K fallback.",
+    "Keep legacy Nyquist unchanged; mirror requires explicit symmetric policy. Report discretization change, exact coordinate reduction, axial truncation and XY/z refinement separately. Current prototype supports only kappa0.",
+    "Validate held-out radial codes and scales on outgoing complexE/H,350um power images,eta500/1000,reference/sampling changes and measured ranking. No rigorousbounds means no certified closepair ordering.",
+    "Only after model/output/resource checks support it, solve configs/output_baseline_160um.json and deliver firstcredible formal350um map; thenDBS screening/refinement. No real160um map or validatedfocus/FWHM exists yet.",
+    "Preserve every originalMPH,complexarray,snapshot,failed/stoppedrun and powerbalance. Original computer remains bounded; this pass0newFEM."
   ],
   "evidence": [
     "results/all_20261204_225919_63a01058",
@@ -201,7 +201,15 @@
     "results/single_small_case_20261206_125004_051b2ab9",
     "results/single_small_case_20261206_125122_c86efc5f",
     "results/single_small_case_20261206_125515_7aa57069",
-    "results/output_goal_summary_20261206_142401_305ae6a3"
+    "results/output_goal_summary_20261206_142401_305ae6a3",
+    "results/recursive_equivalence_20261206_150309_27a5ad87",
+    "results/compressed_vie_20261206_151622_853944f7",
+    "results/compressed_vie_20261206_153532_3bcb8eb5",
+    "results/compressed_vie_20261206_153948_bcca1c7a",
+    "results/grid_vie_case_20261206_161546_eac94db2",
+    "results/recursive_vie_summary_20261206_162433_ffeab2ef",
+    "results/large_spectrum_20261206_162410_b13af82f",
+    "results/recursive_campaign_20261206_162432_9f3628fb"
   ],
   "entrypoints": {
     "parameters": "python run.py configure --help",
@@ -225,7 +233,10 @@
     "output_observables": "python -X utf8 tools/check_output_observables.py --prototype results/self_consistent_validation_20261206_092051_a9b74d18",
     "grid_vie": "python -X utf8 tools/run_grid_vie.py --config configs/output_radial_2p3um.json --grid-xy 64 --z-cells 24 --max-iterations 900",
     "formal_baseline_preflight": "python -X utf8 tools/run_grid_vie.py --config configs/output_baseline_160um.json --preflight-only",
-    "render_output_report": "python -X utf8 tools/summarize_outputs.py --strip results/output_observables_20261206_140616_835bebe2 --disk results/disk_output_comparison_20261206_130107_f0a4a216 --grid results/grid_vie_outputs_20261206_140616_bc0111f2 --radial results/radial_output_comparison_20261206_140947_84428f0e --baseline results/grid_vie_case_20261206_140113_120f6526"
+    "render_output_report": "python -X utf8 tools/summarize_outputs.py --strip results/output_observables_20261206_140616_835bebe2 --disk results/disk_output_comparison_20261206_130107_f0a4a216 --grid results/grid_vie_outputs_20261206_140616_bc0111f2 --radial results/radial_output_comparison_20261206_140947_84428f0e --baseline results/grid_vie_case_20261206_140113_120f6526",
+    "recursive_validation": "run_recursive_validation.bat [--skip-4p6] [--equivalence ... --compression ... --spectrum ...]",
+    "recursive_report": "tools/summarize_recursive_vie.py",
+    "recursive_handoff": "docs/RECURSIVE_VIE.md"
   },
   "diagnostic_followup": {
     "date": "2026-12-05 Asia/Shanghai",
@@ -816,5 +827,77 @@
       "baseline": "results/grid_vie_case_20261206_140113_120f6526"
     },
     "legacy_gates_modified": false
+  },
+  "historical_output_round_local_new_solves": 2,
+  "historical_output_round_local_budget": {
+    "new_solves_limit": 2,
+    "3d_period_max_um": 0.3,
+    "worker_max_gb": 5.5,
+    "system_reserve_min_gb": 1.5,
+    "scope": "output-observables round:2completed3D disk solves, no furtherFEM"
+  },
+  "recursive_vie_validation": {
+    "scope": "Python-only;0newFEM; no real160um solve",
+    "summary_directory": "results/recursive_vie_summary_20261206_162433_ffeab2ef",
+    "equivalence_directory": "results/recursive_equivalence_20261206_150309_27a5ad87",
+    "compression_directory": "results/compressed_vie_20261206_153948_bcca1c7a",
+    "spectrum_directory": "results/large_spectrum_20261206_162410_b13af82f",
+    "replay_campaign_directory": "results/recursive_campaign_20261206_162432_9f3628fb",
+    "new_FEM_solves": 0,
+    "selected_axial_rank": 8,
+    "same_grid_raw_outgoing_max_relative": 2.981977016812107e-14,
+    "compression_rank8_max_image_relative": 5.133260769425895e-06,
+    "AB_96_to128_image_relative": [
+      0.015088449644560435,
+      0.01791981806988448
+    ],
+    "radial_4p6_cases": {
+      "A_4p6_192": {
+        "execution": {
+          "exit_code": 0,
+          "aborted": null,
+          "wall_seconds": 717.484999999986,
+          "sampled_peak_rss_bytes": 580648960,
+          "min_available_bytes": 4963184640,
+          "rss_scope": "worker plus process descendants"
+        },
+        "completed": true,
+        "eta": [
+          0.006894077250713431,
+          0.02790291726169449
+        ],
+        "power": {
+          "R": 0.14218156272308705,
+          "T": 0.858157014145775,
+          "closed_balance": 0.00033857686886218374,
+          "incident_power_W": 2.8083750142166684e-14,
+          "side_flux": 0.0,
+          "side_flux_source": "Exact periodic pair cancellation",
+          "absorption": 0.0,
+          "absorption_source": "Configured lossless materials, analytic zero"
+        },
+        "iterations": 855
+      },
+      "A_4p6_256": {
+        "execution": {
+          "exit_code": 1,
+          "aborted": "resource_or_time_guard",
+          "wall_seconds": 900.0629999999946,
+          "sampled_peak_rss_bytes": 950505472,
+          "min_available_bytes": 4920893440,
+          "rss_scope": "worker plus process descendants"
+        },
+        "completed": false
+      }
+    },
+    "radial_4p6_comparison": null,
+    "analytic160um_max_complex_relative": 4.986250610413122e-11,
+    "analytic160um_source": "Constructed analytical modes, NOT COMSOL or solved160umSOL",
+    "full160um_structure_solved": false,
+    "full160um_output_model_validated": false,
+    "formal_design_plane_available": false,
+    "rankings_certified": false,
+    "measured_rankings_match": true,
+    "remaining_limit": "Current Galerkin action expands fullphysicalz;6.21GB minimum160um vector and ~55.9GB nine-vector workspace; projected/streamed action or radial+edge basis needed"
   }
 }
