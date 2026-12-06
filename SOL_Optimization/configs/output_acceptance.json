@@ -1,0 +1,17 @@
+{
+  "protocol": "design_plane_outputs_v1",
+  "authority": "User instruction2026-12-06: prioritize accurate design-plane power and correct candidate ranking",
+  "immutable_requirements": ["actual geometry/material/illumination", "fixed incident power", "coherent relative modal phases", "physicalE/H and downwardPoynting", "periodic square and target-z reference"],
+  "incident_propagating_field_tolerance": 0.005,
+  "design_plane_power_density_relative_L2_working_target": 0.05,
+  "design_plane_target_depth_um": 350.0,
+  "allowed_alignment": "One global phase for allE/H and allorders; same phase reused for nonzero subset. No amplitude fitting.",
+  "required_outputs": ["2D downwardW_per_m2", "eta500", "eta1000", "absolute_eta_errors", "target_sampling_change", "reference_change"],
+  "ranking": "Certify only when objective gap exceeds sum of actual error bounds; empirical ranking agreement reported separately",
+  "diagnostics_not_prerequisite_gates": ["full_TM_internal_current_1percent", "internal_RCWA_change_0p1percent", "evanescent_spectrum_residuals", "full_spectrum_nearfield_0p5percent"],
+  "retired_from_new_model_prerequisites": ["legacy_K_locality_1percent", "legacy_output_field_stitching_3percent"],
+  "legacy_gates_modified": false,
+  "unvalidated_thin_element_fallback_allowed": false,
+  "full160um_output_model_validated": false,
+  "formal_optimization_authorized": false
+}

@@ -1,0 +1,84 @@
+"""Input-only bounded3D Python evaluator; explicit cost preflight for large cells."""
+from pathlib import Path
+import argparse,json,os,sys,time
+if __name__=='__main__':
+    os.environ['OPENBLAS_NUM_THREADS']='1';os.environ['OMP_NUM_THREADS']='1'
+import numpy as np
+import psutil
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from solopt.configuration import load_config,write_json
+from solopt.comsol_backend.worker import new_run
+from solopt.geometry.coding import cell_count
+from solopt.initialization.fresnel import fresnel_pattern
+from solopt.coupling.grid_vie import GridVIE,require_lossless_physics
+from solopt.objectives.power import downward_poynting,disk_powers
+from tools.check_grid_vie_outputs import material_grid
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--config',required=True)
+    parser.add_argument('--pattern');parser.add_argument('--grid-xy',type=int,default=48)
+    parser.add_argument('--z-cells',type=int,default=32);parser.add_argument('--preflight-only',action='store_true')
+    parser.add_argument('--max-iterations',type=int,default=300)
+    a=parser.parse_args();cfg=load_config(a.config);p=cfg['physics'];si=cfg['si'];root=Path(__file__).resolve().parents[1]
+    require_lossless_physics(p)
+    if not 30<=a.max_iterations<=900:parser.error('max-iterations must be30..900 for bounded local work')
+    code=a.pattern or cfg['geometry']['binary_pattern'] or fresnel_pattern(si['period_m'],si['cell_width_m'],si['wavelength_m'],p['substrate_n'],si['focal_depth_m'])
+    if len(code)!=cell_count(si['period_m'],si['cell_width_m']) or set(code)-{'0','1'}:parser.error('Explicit code must reach square corners')
+    cfg['geometry']['binary_pattern']=code
+    out=new_run(root/'results','grid_vie_case');print(out,flush=True);write_json(out/'config_snapshot.json',cfg)
+    # Strict inequality for the propagating-mode Nyquist requirement. Geometry
+    # accuracy may require a finer grid than this necessary lower bound.
+    minimum=int(np.floor(2*si['period_m']*p['substrate_n']/si['wavelength_m']))+1
+    n=max(minimum,a.grid_xy);nz=a.z_cells
+    kernels=5*n*n*nz*nz*16;vector=3*n*n*nz*16
+    estimate={'source_grid_requested':a.grid_xy,'minimum_propagating_Nyquist_grid':minimum,
+        'necessary_step_m':si['period_m']/minimum,'kernel_storage_bytes_at_required_grid':kernels,
+        'one_complex_vector_bytes':vector,'GMRES32_vector_bytes':32*vector,
+        'estimate_scope':'Current uncompressed axial kernels, complex128; Nyquist is necessary not sufficient for geometry accuracy',
+        'bounded_implementation_max_grid':96,'full160um_model_validated':False,
+        'thin_element_fallback_allowed':False,'formal_optimization_authorized':False}
+    write_json(out/'preflight.json',estimate)
+    if a.preflight_only:return
+    if minimum>a.grid_xy or a.grid_xy>96:
+        write_json(out/'not_run.json',{'reason':'Small3D prototype cannot resolve this cell inside its bounded implementation. No substitute field generated.',**estimate})
+        raise SystemExit('Preflight rejects unresolved/large geometry; see '+str(out/'preflight.json'))
+    if kernels+32*vector>1.4e9 or psutil.virtual_memory().available<kernels+32*vector+1.5e9:
+        raise MemoryError('Small-model budget must preserve1.5GB system memory')
+    started=time.monotonic()
+    try:
+        solver=GridVIE(period_m=si['period_m'],wavelength_m=si['wavelength_m'],height_m=si['height_m'],
+            incident_index=p['incident_n'],substrate_index=p['substrate_n'],relief_index=p['ring_n'],
+            material_fraction=material_grid(cfg,code,a.grid_xy),z_cells=nz,amplitude=p['amplitude_V_per_m'],
+            max_iterations=a.max_iterations)
+    except Exception:
+        import traceback
+        write_json(out/'failure.json',{'traceback':traceback.format_exc(),'seconds':time.monotonic()-started,
+            'new_FEM_solves':0,'max_iterations':a.max_iterations,'converged_prediction_available':False})
+        raise
+    spectrum=solver.outgoing_substrate(si['extraction_depth_m'])
+    count=cfg['propagation']['target_grid_size'];half=cfg['propagation']['target_half_width_nm']*1e-9
+    x=(np.arange(count)+.5)*2*half/count-half;e,h=spectrum.fields_at(si['focal_depth_m'],x,x)
+    metrics=disk_powers(e,h,x,x,si['disk_radii_m'],solver.power['incident_power_W'])
+    np.savez_compressed(out/'prediction.npz',x_m=x,y_m=x,E=e,H=h,qx_m=spectrum.qx,qy_m=spectrum.qy,
+        E_orders=spectrum.E,H_orders=spectrum.H,target_depth_m=si['focal_depth_m'],source_depth_m=si['extraction_depth_m'],
+        metadata_json=json.dumps({'source':'Independent3D globalVIE Python, not COMSOL','reference_fields_used':False,'formal_SOL_validated':False}))
+    summary={'solve_info':solver.solve_info,'power':solver.power,'design_plane_disk_metrics':metrics,
+        'seconds':time.monotonic()-started,'rss_bytes_at_completion':psutil.Process().memory_info().rss,
+        'system_available_bytes_at_completion':psutil.virtual_memory().available,
+        'new_FEM_solves':0,'reference_fields_used':False,'full160um_model_validated':False,
+        'production_authorized':False,'valid_focus':None,'FWHM_m':None}
+    write_json(out/'summary.json',summary)
+    fig,ax=plt.subplots(figsize=(6,5),constrained_layout=True)
+    im=ax.imshow(downward_poynting(e,h),origin='lower',extent=[-half*1e6,half*1e6,-half*1e6,half*1e6])
+    ax.set(title='Small3D VIE: fixed design plane (not validated160umSOL)',xlabel='x(um)',ylabel='y(um)');fig.colorbar(im,ax=ax,label='Downward W/m2')
+    fig.savefig(out/'design_plane.png',dpi=150);plt.close(fig)
+    print(json.dumps({'seconds':summary['seconds'],'iterations':solver.solve_info['iterations'],
+        'relative_residual':solver.solve_info['relative_residual'],'disk_eta':metrics['eta'],
+        'production_authorized':False},ensure_ascii=False),flush=True)
+
+
+if __name__=='__main__':main()

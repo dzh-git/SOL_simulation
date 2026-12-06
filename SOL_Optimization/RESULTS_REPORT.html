@@ -1,17 +1,23 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SOL交付报告</title><style>body{max-width:1100px;margin:28px auto;padding:18px;font:16px/1.6 system-ui}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:7px}img{max-width:100%}</style>
 <h1>SOL 项目简明交付报告</h1>
-<p>2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。内部电流已核验：同频带结果良好，完整TM参考仍未收敛；三维仅完成真实固定网格预检，本轮0新增FEM。正式径向器件及350μm焦点仍未验收。</p>
+<p>2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。已按用户要求转向出射传播级、350μm设计面与排序验收。小三维原型已有独立FEM对照；可信快速160μm模型及正式设计面仍未完成。</p>
 <p>正式配置：160μm方形周期，405nm均匀x偏振平面波从空气向下入射；150nm GaN浮雕，100nm径向编码至方形角部（1132位）；GaN n=2.544217266837、κ=0。焦深350μm从衬底上表面量起。COMSOL只求近场，Python在均匀GaN半空间传播，忽略背面反射。小验证周期/目标盘/深度与正式器件不同。</p>
 <h2>已完成的软件</h2>
 <table>
 <tr><td>部分</td><td>实现与状态</td></tr>
-<tr><td>COMSOL</td><td>mph/Java建模、TE/TM条带、3D周期单胞、求解/复E/H提取、原始MPH、资源保护；2D与空白3D已测通过，均匀非零3D已修复；非均匀仍未过</td></tr>
+<tr><td>COMSOL</td><td>mph/Java建模、TE/TM条带、3D周期单胞、求解/复E/H提取、原始MPH、资源保护；2D与空白3D已测通过，200nm非均匀圆盘按输出指标已测；旧全谱检查另保留</td></tr>
 <tr><td>衍射</td><td>完整矢量正反向分离、周期FFT/CZT、小目标面、真实圆盘能流积分、保存近场独立传播</td></tr>
 <tr><td>数据库/正向模型</td><td>8码真实研究库、HDF5/SQLite、签名/校验、离线缺码队列、局部重构/贡献缓存/增量与完整重算</td></tr>
-<tr><td>优化</td><td>DBS、SA、GA、BPSO、NSGA-II、随机种子/恢复/去重；独立测试通过，真实正式优化受失败物理关口阻止</td></tr>
+<tr><td>优化</td><td>DBS、SA、GA、BPSO、NSGA-II、随机种子/恢复/去重；独立测试通过，正式优化等待可信快速160μm出射模型</td></tr>
 <tr><td>参数与交付</td><td>configure命令和JSON、可改焦深/材料/位宽/高度/波长/周期、CLI/批处理、机器预检、接手流程与提示词</td></tr>
 </table>
-<p>完整新项目测试：250项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
+<p>完整新项目测试：274项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
+<h2>最新：输出观测量验证与输入独立三维Python原型</h2>
+<p>本轮新增2个二阶200nm圆盘COMSOL求解，GaN中包含四个非零传播级。两档网格的出射复E/H变化0.232%、350μm功率密度图变化0.264%。独立全局3D FFT/分层Green体积分原型对细FEM图误差0.267%、非零传播级复E/H误差1.343%，所有模态共用同一相位。48×48/32z小原型约2.44秒；材料κ非零时明确拒绝。实际照明、R/T、侧流、吸收和闭合全部保留。</p>
+<p>保存A/B/C/D条带0新增FEM输出对照：设计面图最坏0.0570%，RCWA参考图变化0.0132%，两个目标排序一致。进一步实际求解2.3μm方形裁切径向A/B：64→96网格图变化4.05%/3.25%，eta500始终A更高，eta1000始终B更高。后者是数值自收敛，缺少该尺寸独立FEM参考；未知严格误差界，不宣称认证排序。</p>
+<p>160μm确定的1132位输入已准备，可信快速全口径出射模型和正式350μm图仍未完成。 当前未压缩原型直接放大时单向量约6.21GB、核约331GB、32个Krylov向量约199GB，不能在本机反复评估。薄元件对条带/圆盘图误差约99%/114%，不能用它补图或筛选。下一步优先降阶/压缩全局三维耦合，再算这套确定结构并启动搜索。</p>
+<p>用户新协议明确把完整内部TM电流、倏逝/全谱近场误差降为诊断，旧K窗口失败不作为新模型前置条件；输入物理、传播级相对幅相、固定Pin和目标坐标不可放宽。5%图像目标为工程起点，eta误差及参考/采样变化单列。以下保留此前各阶段报告，其中“本轮”均指对应历史阶段。</p>
+<p><a href="docs/OUTPUT_OBSERVABLES.md">本轮易读结果和复现入口</a> · <a href="results/output_goal_summary_20261206_142012/report.html">组合图表</a> · <a href="configs/output_acceptance.json">输出验收协议</a> · <a href="configs/output_baseline_160um.json">确定的160μm输入</a></p>
 <h2>本轮：浮雕内部电流与实际固定网格预检</h2>
 <p>复用冻结VIE预测，以独立RCWA321/401/501内部模态计算真实材料电流，再投影到同241谐波、128轴向单元平均。A/B外圈改码引起的中央九位ΔJ误差：TE0.02216%、TM0.50523%；目标位0.02096%/0.31020%。相同频带结果达到暂用1%工作目标，最后两档同带参考变化低于0.1%。用户本轮未指定新的正式内部电流阈值；工作目标不自动签发正式验收。</p>
 <p>补充精确材料Gram范数，不截材料掩膜生成的输出电流频谱：TM留出C全浮雕差异1.00054%，RCWA401→501自身仍变0.37177%；TM A/B中央ΔJ差异0.88262%，参考变化0.40789%。完整TM电流及其参考尚未验收，不能用同带通过替代，也不能把尚未收敛的参考当作真值。最新schema2同时记录同带true、完整false。</p>
@@ -79,4 +85,4 @@
 <p>- <a href="results/small_K_sweep_20261205_092428_4c12020a/results.json">新增K2/K4记录</a></p>
 <p>- <a href="results/single_small_case_20261205_094222_5fea360a/simulation_summary.json">单模型入口与3D空白验收</a></p>
 <p>- <a href="results/propagate_20261205_094728_e4f05fdf/propagation_report.html">独立近场传播示例</a></p>
-<img src="results/internal_current_summary_20261206_113140_999b05c5/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验"><img src="results/self_consistent_te_summary_20261206_092429_d7371ae3/validation.png" alt="自洽条带和实际二维TE验证"><img src="results/modal_consistency_20261206_001103_158e908d/diagnostics.png" alt="保存场的双分解与圆盘频谱平台"><img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>
+<img src="results/output_goal_summary_20261206_142012/radial_design_planes.png" alt="2.3μm三维径向小模型350μm设计面；不是160μmSOL"><img src="results/internal_current_summary_20261206_113140_999b05c5/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验"><img src="results/self_consistent_te_summary_20261206_092429_d7371ae3/validation.png" alt="自洽条带和实际二维TE验证"><img src="results/modal_consistency_20261206_001103_158e908d/diagnostics.png" alt="保存场的双分解与圆盘频谱平台"><img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>

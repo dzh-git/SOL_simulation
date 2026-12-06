@@ -1,19 +1,19 @@
 {
   "date": "2026-12-06 Asia/Shanghai",
-  "software_scope": "complete_with_bounded_validation_findings",
+  "software_scope": "legacy_stack_complete; output_validation_prototypes_implemented; full160um_reduced_forward_model_pending",
   "production_authorized": false,
-  "physics_acceptance": "uniform_nonzero3d_repaired; VIE1d_exterior_and_same_band_internal_quantified; opt_in_2d_TE_controls_passed; full_TM_current_reference_and_patterned3d_not_accepted",
-  "source_tests_passed": 250,
+  "physics_acceptance": "output_observables_small1D_and3D_calibrated; radial2p3um_self_convergence; full160um_reduced_solver_and_design_plane_pending",
+  "source_tests_passed": 274,
   "database_directories": [
     "database_local"
   ],
-  "local_new_solves_this_continuation": 0,
+  "local_new_solves_this_continuation": 2,
   "local_budget": {
-    "new_solves_limit": 0,
+    "new_solves_limit": 2,
     "3d_period_max_um": 0.3,
     "worker_max_gb": 5.5,
     "system_reserve_min_gb": 1.5,
-    "scope": "current_internal_current_round; no further field solves scheduled"
+    "scope": "output-observables round:2completed3D disk solves, no furtherFEM"
   },
   "original_plan_tasks": [
     {
@@ -82,13 +82,13 @@
     "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
   },
   "next_agent_tasks": [
-    "Read docs/INTERNAL_CURRENT_VALIDATION.md and latest schema2 summary first. This round used0newFEM and performed actual mesh-only preflight, not a3D solve.",
-    "Reproduce saved241-band/128-cell A/B complex current differences and TE FEM/RCWA/VIE internal J/E/H. Same-band results do not validate complete high-frequency currents.",
-    "Prioritize unfiltered TM material-current RCWA convergence and VIE representation: C differs1.00054% while401to501 reference changes0.37177%. Working1%/0.1% targets are not new user acceptance thresholds or rigorous error bounds.",
-    "Do not repeat mesh generation: actual500/1000nm common-grid models have identical upper nodes/connectivity. If later scheduled, copy to fresh solve dirs without remeshing, test internal active-side port assembly, resource guard and full E/H/source/power at original0.5% gate.",
-    "Use explicit planar_ports source-audit entrypoint for validated2DTE controls; historical scattered-source/response signatures are not upgraded.",
-    "Keep failed full-spectrum extruded3D source, radial disk and K1/K2/K4 locality open. Global1D VIE is implemented; a validated3D globally coupled block model remains future work.",
-    "Formal160um database/optimization,350um focal/FWHM scans remain unvalidated and outside this local round."
+    "Read docs/OUTPUT_OBSERVABLES.md and configs/output_acceptance.json. User replaced fullinternal-current/evanescent prerequisites with output-specific validation; do not repeat old diagnostics.",
+    "Reuse independent small3D FEM and input-onlyGridVIE references; prioritize compressed/reduced globally coupled3D scattering model capable of160um repeated laptop evaluation.",
+    "Do not use thin phase mask or failedK stitching as fallback. Thin model output errors~99/114percent; large3D directVIE exceeds local memory.",
+    "Use deterministic configs/output_baseline_160um.json only after resolving fast-model validity/cost. First deliver credible350um2D power and eta500/1000 for this fixedcode; no such formal map exists yet.",
+    "Validate on held-out radial codes, square seams and multiple scales using outgoing complex modes, design-plane images, output-grid/reference change and measured rankings. Phase correction is global acrossallE/H/modes.",
+    "Optimize eta500 first only with a qualified model; report eta1000 and refine leading candidates. No rigorouserrorbounds means no certified order for closepairs.",
+    "Preserve allMPH/fullcomplexarrays/failures and current diagnostic records; no unvalidatedFWHM or claimed formalfocus."
   ],
   "evidence": [
     "results/all_20261204_225919_63a01058",
@@ -182,7 +182,26 @@
     "results/te_internal_comparison_20261206_110808_05c41d54",
     "results/te_internal_comparison_20261206_112055_18ff7658",
     "results/te_internal_extraction_20261206_105738_f8829e72",
-    "results/te_internal_extraction_20261206_105856_21a8aa89"
+    "results/te_internal_extraction_20261206_105856_21a8aa89",
+    "results/disk_output_comparison_20261206_130107_f0a4a216",
+    "results/grid_vie_case_20261206_140113_120f6526",
+    "results/grid_vie_case_20261206_140118_016c22a7",
+    "results/grid_vie_case_20261206_140533_c555fe2a",
+    "results/grid_vie_case_20261206_140537_5c5fe391",
+    "results/grid_vie_case_20261206_140657_db3eaf37",
+    "results/grid_vie_case_20261206_140948_015fe6bc",
+    "results/grid_vie_case_20261206_141108_55f4a670",
+    "results/grid_vie_case_20261206_141333_5585c87b",
+    "results/grid_vie_outputs_20261206_135655_03d5122b",
+    "results/grid_vie_outputs_20261206_140616_bc0111f2",
+    "results/output_goal_summary_20261206_142012",
+    "results/output_observables_20261206_124927_adde90d9",
+    "results/output_observables_20261206_140616_835bebe2",
+    "results/radial_output_comparison_20261206_140947_84428f0e",
+    "results/single_small_case_20261206_125004_051b2ab9",
+    "results/single_small_case_20261206_125122_c86efc5f",
+    "results/single_small_case_20261206_125515_7aa57069",
+    "results/output_goal_summary_20261206_142401_305ae6a3"
   ],
   "entrypoints": {
     "parameters": "python run.py configure --help",
@@ -202,7 +221,11 @@
     "opt_in_TE_source": "python tools/check_2d_te_source.py --help",
     "internal_currents": "python -X utf8 tools/check_internal_currents.py --prototype results/self_consistent_validation_20261206_092051_a9b74d18",
     "TE_internal_comparison": "python -X utf8 tools/compare_te_internal.py --extraction results/te_internal_extraction_20261206_105856_21a8aa89 --task results/te_source_repair_20261206_091449_2350f05b/task.json",
-    "fixed_mesh_preflight_inspection": "python -X utf8 tools/check_fixed_mesh_preflight.py --inspect-dir results/fixed_mesh_preflight_20261206_111524_8cc3edf0"
+    "fixed_mesh_preflight_inspection": "python -X utf8 tools/check_fixed_mesh_preflight.py --inspect-dir results/fixed_mesh_preflight_20261206_111524_8cc3edf0",
+    "output_observables": "python -X utf8 tools/check_output_observables.py --prototype results/self_consistent_validation_20261206_092051_a9b74d18",
+    "grid_vie": "python -X utf8 tools/run_grid_vie.py --config configs/output_radial_2p3um.json --grid-xy 64 --z-cells 24 --max-iterations 900",
+    "formal_baseline_preflight": "python -X utf8 tools/run_grid_vie.py --config configs/output_baseline_160um.json --preflight-only",
+    "render_output_report": "python -X utf8 tools/summarize_outputs.py --strip results/output_observables_20261206_140616_835bebe2 --disk results/disk_output_comparison_20261206_130107_f0a4a216 --grid results/grid_vie_outputs_20261206_140616_bc0111f2 --radial results/radial_output_comparison_20261206_140947_84428f0e --baseline results/grid_vie_case_20261206_140113_120f6526"
   },
   "diagnostic_followup": {
     "date": "2026-12-05 Asia/Shanghai",
@@ -733,7 +756,65 @@
     "mesh_upper_quadratic_nodes": 33396,
     "mesh_only_not_field_solve": true,
     "decision": "No3D solve; prioritize fullTM current reference/representation convergence.",
-    "review": "Independent equations/integration review; saved-P identity blocking, internalH comparisons and explicit band/full verdicts fixed; no important remaining numerical finding."
+    "review": "Independent equations/integration review; saved-P identity blocking, internalH comparisons and explicit band/full verdicts fixed; no important remaining numerical finding.",
+    "current_role": "Historical diagnostics only; not a prerequisite under user output protocol"
   },
-  "historical_first_delivery_new_solves": 8
+  "historical_first_delivery_new_solves": 8,
+  "output_observable_validation": {
+    "sources": {
+      "strip": {
+        "directory": "results/output_observables_20261206_140616_835bebe2",
+        "sha256": "efe463fe82519943a4ff1f046b4b03c00624caaec95b9c2bf127cb355d177967"
+      },
+      "disk": {
+        "directory": "results/disk_output_comparison_20261206_130107_f0a4a216",
+        "sha256": "cdc44d6d39f555f97242fe2311f7046037b6c3d455ed769a93194cb0bac62b00"
+      },
+      "grid": {
+        "directory": "results/grid_vie_outputs_20261206_140616_bc0111f2",
+        "sha256": "0595cb81f6f175dae67af10e9c5052078f9cd9cda4868f8e91ee6d9679161f17"
+      },
+      "radial": {
+        "directory": "results/radial_output_comparison_20261206_140947_84428f0e",
+        "sha256": "eb23a24ce3796ebf484970368430c7d40f24d990f3b433118b589605ab1377f7"
+      },
+      "baseline": {
+        "directory": "results/grid_vie_case_20261206_140113_120f6526",
+        "sha256": "ee5422d0416b8fa30c4cebaa686765c58fccf731fab6b9f0f5ac1349680a42ef"
+      }
+    },
+    "new_FEM_solves": 2,
+    "new_FEM_scope": "200nm circular disk,order2,mesh1.0and0.8",
+    "new_3D_Python_input_only_solver_implemented": true,
+    "strip_outputs_pass_5percent_working_target": true,
+    "strip_max_image_relative_L2": 0.0005699278912129669,
+    "strip_max_reference_image_change": 0.00013151728871916337,
+    "disk_two_mesh_image_change": 0.0026447324826097867,
+    "small_grid_VIE_vs_FEM_image_relative_L2": 0.0026736993545439097,
+    "small_grid_VIE_vs_FEM_nonzero_modes_relative_L2_same_global_phase": 0.013425036952539078,
+    "radial_AB_numerical_representation_changes": {
+      "A": 0.04046971068145996,
+      "B": 0.032492189711642395
+    },
+    "radial_AB_measured_rankings_stable": true,
+    "full160um_input_code_prepared": true,
+    "full160um_output_model_validated": false,
+    "full160um_design_plane_available": false,
+    "formal_optimization_started": false,
+    "production_authorized": false,
+    "internal_TM_current_and_evanescent_spectrum_role": "diagnostic, not new output-model prerequisite",
+    "rigorous_candidate_error_bounds_available": false,
+    "next_priority": "Reduced3D scattering/current basis and global coupling, calibrated against savedGridVIE/FEM; first credible160um plane remains unfinished",
+    "report": "docs/OUTPUT_OBSERVABLES.md",
+    "summary_directory": "results/output_goal_summary_20261206_142012",
+    "protocol": "configs/output_acceptance.json",
+    "directories": {
+      "strip": "results/output_observables_20261206_140616_835bebe2",
+      "disk": "results/disk_output_comparison_20261206_130107_f0a4a216",
+      "grid": "results/grid_vie_outputs_20261206_140616_bc0111f2",
+      "radial": "results/radial_output_comparison_20261206_140947_84428f0e",
+      "baseline": "results/grid_vie_case_20261206_140113_120f6526"
+    },
+    "legacy_gates_modified": false
+  }
 }

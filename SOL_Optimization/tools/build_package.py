@@ -15,6 +15,7 @@ from solopt.cli import database_namespace
 
 def render(root,status):
     m=status['measured']
+    output=status.get('output_observable_validation')
     text='''# SOL 项目简明交付报告
 
 2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**内部电流已核验：同频带结果良好，完整TM参考仍未收敛；三维仅完成真实固定网格预检，本轮0新增FEM。正式径向器件及350μm焦点仍未验收。**
@@ -33,6 +34,23 @@ def render(root,status):
 
 '''
     text+=f"完整新项目测试：**{status['source_tests_passed']}项通过**。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。\n\n"
+    if output:
+        text=text.replace('**内部电流已核验：同频带结果良好，完整TM参考仍未收敛；三维仅完成真实固定网格预检，本轮0新增FEM。正式径向器件及350μm焦点仍未验收。**',
+            '**已按用户要求转向出射传播级、350μm设计面与排序验收。小三维原型已有独立FEM对照；可信快速160μm模型及正式设计面仍未完成。**')
+        text=text.replace('非零3D精度未过','200nm非均匀圆盘按输出指标已测；旧全谱检查另保留')
+        text=text.replace('真实正式优化受失败物理关口阻止','正式优化等待可信快速160μm出射模型')
+        text+='''## 最新：输出观测量验证与输入独立三维Python原型
+
+本轮新增2个二阶200nm圆盘COMSOL求解，GaN中包含四个非零传播级。两档网格的出射复E/H变化0.232%、350μm功率密度图变化0.264%。独立全局3D FFT/分层Green体积分原型对细FEM图误差0.267%、非零传播级复E/H误差1.343%，所有模态共用同一相位。48×48/32z小原型约2.44秒；材料κ非零时明确拒绝。实际照明、R/T、侧流、吸收和闭合全部保留。
+
+保存A/B/C/D条带0新增FEM输出对照：设计面图最坏0.0570%，RCWA参考图变化0.0132%，两个目标排序一致。进一步实际求解2.3μm方形裁切径向A/B：64→96网格图变化4.05%/3.25%，eta500始终A更高，eta1000始终B更高。后者是数值自收敛，缺少该尺寸独立FEM参考；未知严格误差界，不宣称认证排序。
+
+**160μm确定的1132位输入已准备，可信快速全口径出射模型和正式350μm图仍未完成。** 当前未压缩原型直接放大时单向量约6.21GB、核约331GB、32个Krylov向量约199GB，不能在本机反复评估。薄元件对条带/圆盘图误差约99%/114%，不能用它补图或筛选。下一步优先降阶/压缩全局三维耦合，再算这套确定结构并启动搜索。
+
+用户新协议明确把完整内部TM电流、倏逝/全谱近场误差降为诊断，旧K窗口失败不作为新模型前置条件；输入物理、传播级相对幅相、固定Pin和目标坐标不可放宽。5%图像目标为工程起点，eta误差及参考/采样变化单列。以下保留此前各阶段报告，其中“本轮”均指对应历史阶段。
+
+'''
+        text+=f"[本轮易读结果和复现入口](docs/OUTPUT_OBSERVABLES.md) · [组合图表]({output['summary_directory']}/report.html) · [输出验收协议](configs/output_acceptance.json) · [确定的160μm输入](configs/output_baseline_160um.json)\n\n"
     internal=status.get('internal_current_validation')
     if internal:
         text+='''## 本轮：浮雕内部电流与实际固定网格预检
@@ -166,6 +184,7 @@ def render(root,status):
     if modal:latest=f'<img src="{modal["summary_directory"]}/diagnostics.png" alt="保存场的双分解与圆盘频谱平台">'+latest
     if prototype:latest=f'<img src="{prototype["summary_directory"]}/validation.png" alt="自洽条带和实际二维TE验证">'+latest
     if internal:latest=f'<img src="{internal["summary_directory"]}/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验">'+latest
+    if output:latest=f'<img src="{output["summary_directory"]}/radial_design_planes.png" alt="2.3μm三维径向小模型350μm设计面；不是160μmSOL">'+latest
     parts.append(latest+'<img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>')
     (root/'RESULTS_REPORT.html').write_text('\n'.join(parts),encoding='utf8')
 
