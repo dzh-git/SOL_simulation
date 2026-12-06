@@ -1,5 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SOL交付报告</title><style>body{max-width:1100px;margin:28px auto;padding:18px;font:16px/1.6 system-ui}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:7px}img{max-width:100%}</style>
 <h1>SOL 项目简明交付报告</h1>
+<h2>最新：全流程直接投影与重启长度（0新增FEM）</h2>
+<p>右端项、GMRES、完整方程残差和出射积分已改为轴向基系数模式；完整残差逐层累积，不生成完整物理z电流。A/B/C同网格出射复谱最坏相对差1.295e-13。8基与原expanded模式是同一离散的代数变换，压缩和网格误差仍沿用独立检查。</p>
+<p>128网格同restart30的新鲜控制实测加速比4.329；重启长度、暖初值、实际峰值、构造/迭代/诊断/导出总耗时和4.6μm结果见本轮专门报告。保存的是压缩系数初值，物理/几何/基/坐标身份不符会拒绝，求解精度没有放宽。</p>
+<p>160μm仍只预检。2012²、保存1132位、材料+镜像+8基计数得到14160408复未知量；restart+4约7.703GB，保守辅助估计8.383GB，尚需FFT和投影缓存。直接投影并不使当前全横向网格成为本机可信160μm求解器；真实器件、正式350μm图和优化仍未完成。 下一步需进一步降低横向未知量，优先检验保留方形周期耦合的环带矢量基与边角自由度。</p>
+<p><a href="docs/PROJECTED_VIE.md">本轮简明报告</a> · <a href="results/projected_summary_20261206_210516_315735de/report.html">实测图表</a> · 一键入口：run_projected_validation.bat（无参数重新计算小Python基准；--campaign复用保存数据，无新增求解）。以下为此前阶段记录。</p>
 <h2>最新交付：等价递推、压缩与设计面加密（0新增FEM）</h2>
 <p>五组稠密轴向核已改为前后递推及反射秩一计算。200nm圆盘和2.3μm径向A/B的同网格出射谱、350μm图差异接近浮点精度；A/B采样峰值约970→579MB。递推主要节省核内存，并未普遍加速。材料裁剪等价，镜像兼容Nyquist离散改变和轴向降阶分别报告；8个轴向基在A/B/C图上的变化最大0.000514%，4基的A/B约4%，本轮选8基。</p>
 <p>2.3μm A/B的96→128网格图变化进一步降至1.509%/1.792%，128网格分别约197/240秒、316/326MB。eta500仍A更高，eta1000仍B更高，只是实测排序，不是严格误差界或160μm器件结果。4.6μm放大及解析160μm谱的实际完成/停止情况见下方专门报告，原始请求、完整复E/H、电流、耗时和资源记录随包保留。</p>
@@ -16,7 +21,7 @@
 <tr><td>优化</td><td>DBS、SA、GA、BPSO、NSGA-II、随机种子/恢复/去重；独立测试通过，正式优化等待可信快速160μm出射模型</td></tr>
 <tr><td>参数与交付</td><td>configure命令和JSON、可改焦深/材料/位宽/高度/波长/周期、CLI/批处理、机器预检、接手流程与提示词</td></tr>
 </table>
-<p>完整新项目测试：298项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
+<p>完整新项目测试：361项通过。独立审查发现的搬移路径、解压前内存、3D解析容差、入库功率关口和任务来源问题均已修复。旧模型与失败证据没有覆盖。</p>
 <h2>最新：输出观测量验证与输入独立三维Python原型</h2>
 <p>本轮新增2个二阶200nm圆盘COMSOL求解，GaN中包含四个非零传播级。两档网格的出射复E/H变化0.232%、350μm功率密度图变化0.264%。独立全局3D FFT/分层Green体积分原型对细FEM图误差0.267%、非零传播级复E/H误差1.343%，所有模态共用同一相位。48×48/32z小原型约2.44秒；材料κ非零时明确拒绝。实际照明、R/T、侧流、吸收和闭合全部保留。</p>
 <p>保存A/B/C/D条带0新增FEM输出对照：设计面图最坏0.0570%，RCWA参考图变化0.0132%，两个目标排序一致。进一步实际求解2.3μm方形裁切径向A/B：64→96网格图变化4.05%/3.25%，eta500始终A更高，eta1000始终B更高。后者是数值自收敛，缺少该尺寸独立FEM参考；未知严格误差界，不宣称认证排序。</p>
@@ -90,4 +95,4 @@
 <p>- <a href="results/small_K_sweep_20261205_092428_4c12020a/results.json">新增K2/K4记录</a></p>
 <p>- <a href="results/single_small_case_20261205_094222_5fea360a/simulation_summary.json">单模型入口与3D空白验收</a></p>
 <p>- <a href="results/propagate_20261205_094728_e4f05fdf/propagation_report.html">独立近场传播示例</a></p>
-<img src="results/recursive_vie_summary_20261206_162433_ffeab2ef/refined_design_planes.png" alt="本轮2.3μm径向96与128网格设计面；不是160μmSOL"><img src="results/output_goal_summary_20261206_142012/radial_design_planes.png" alt="2.3μm三维径向小模型350μm设计面；不是160μmSOL"><img src="results/internal_current_summary_20261206_113140_999b05c5/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验"><img src="results/self_consistent_te_summary_20261206_092429_d7371ae3/validation.png" alt="自洽条带和实际二维TE验证"><img src="results/modal_consistency_20261206_001103_158e908d/diagnostics.png" alt="保存场的双分解与圆盘频谱平台"><img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>
+<img src="results/projected_summary_20261206_210516_315735de/resources.png" alt="直接投影完整运行的实测内存和耗时"><img src="results/recursive_vie_summary_20261206_162433_ffeab2ef/refined_design_planes.png" alt="本轮2.3μm径向96与128网格设计面；不是160μmSOL"><img src="results/output_goal_summary_20261206_142012/radial_design_planes.png" alt="2.3μm三维径向小模型350μm设计面；不是160μmSOL"><img src="results/internal_current_summary_20261206_113140_999b05c5/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验"><img src="results/self_consistent_te_summary_20261206_092429_d7371ae3/validation.png" alt="自洽条带和实际二维TE验证"><img src="results/modal_consistency_20261206_001103_158e908d/diagnostics.png" alt="保存场的双分解与圆盘频谱平台"><img src="results/dimensional_depth_summary_20261205_225238_d5043edb/comparison.png" alt="二维等价与衬底深度实际对照"><img src="results/nonzero3d_repair_summary_20261205_195430_081678da/repaired_uniform_errors.png" alt="已修复的均匀非零三维基准"><img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>

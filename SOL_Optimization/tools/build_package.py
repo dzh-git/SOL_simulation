@@ -17,6 +17,7 @@ def render(root,status):
     m=status['measured']
     output=status.get('output_observable_validation')
     recursive=status.get('recursive_vie_validation')
+    projected=status.get('projected_vie_validation')
     text='''# SOL 项目简明交付报告
 
 2026-12-06，北京时间。软件模块、参数接口、独立衍射入口、有限真实数据及另一台电脑agent接手流程已完成。**内部电流已核验：同频带结果良好，完整TM参考仍未收敛；三维仅完成真实固定网格预检，本轮0新增FEM。正式径向器件及350μm焦点仍未验收。**
@@ -178,6 +179,19 @@ def render(root,status):
 '''
         current+=f"[本轮简明报告、耗时与复现](docs/RECURSIVE_VIE.md) · [实测图表]({recursive['summary_directory']}/report.html) · 一键入口：run_recursive_validation.bat。以下为此前阶段记录，其中“本轮”只指对应历史阶段。\n\n"
         text=text.replace('# SOL 项目简明交付报告\n\n','# SOL 项目简明交付报告\n\n'+current,1)
+    if projected:
+        current=f'''## 最新：全流程直接投影与重启长度（0新增FEM）
+
+右端项、GMRES、完整方程残差和出射积分已改为轴向基系数模式；完整残差逐层累积，不生成完整物理z电流。A/B/C同网格出射复谱最坏相对差{projected['same_grid_outgoing_max_relative']:.4g}。8基与原expanded模式是同一离散的代数变换，压缩和网格误差仍沿用独立检查。
+
+128网格同restart30的新鲜控制实测加速比{projected['fresh_A128_speedup']:.3f}；重启长度、暖初值、实际峰值、构造/迭代/诊断/导出总耗时和4.6μm结果见本轮专门报告。保存的是压缩系数初值，物理/几何/基/坐标身份不符会拒绝，求解精度没有放宽。
+
+160μm仍只预检。2012²、保存1132位、材料+镜像+8基计数得到14160408复未知量；restart+4约7.703GB，保守辅助估计8.383GB，尚需FFT和投影缓存。**直接投影并不使当前全横向网格成为本机可信160μm求解器；真实器件、正式350μm图和优化仍未完成。** 下一步需进一步降低横向未知量，优先检验保留方形周期耦合的环带矢量基与边角自由度。
+
+[本轮简明报告](docs/PROJECTED_VIE.md) · [实测图表]({projected['summary_directory']}/report.html) · 一键入口：run_projected_validation.bat（无参数重新计算小Python基准；--campaign复用保存数据，无新增求解）。以下为此前阶段记录。
+
+'''
+        text=text.replace('# SOL 项目简明交付报告\n\n','# SOL 项目简明交付报告\n\n'+current,1)
     (root/'RESULTS_REPORT.md').write_text(text,encoding='utf8')
     parts=['<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SOL交付报告</title><style>body{max-width:1100px;margin:28px auto;padding:18px;font:16px/1.6 system-ui}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:7px}img{max-width:100%}</style>']
     table=False
@@ -199,6 +213,7 @@ def render(root,status):
     if internal:latest=f'<img src="{internal["summary_directory"]}/validation.png" alt="同带电流、完整TM参考限制和保存TE内部核验">'+latest
     if output:latest=f'<img src="{output["summary_directory"]}/radial_design_planes.png" alt="2.3μm三维径向小模型350μm设计面；不是160μmSOL">'+latest
     if recursive:latest=f'<img src="{recursive["summary_directory"]}/refined_design_planes.png" alt="本轮2.3μm径向96与128网格设计面；不是160μmSOL">'+latest
+    if projected:latest=f'<img src="{projected["summary_directory"]}/resources.png" alt="直接投影完整运行的实测内存和耗时">'+latest
     parts.append(latest+'<img src="results/diffraction_check_20261205_092956_c31e976c/diffraction_errors.png" alt="实际独立衍射误差"><img src="results/bounded_3d_completion_20261205_081137_9b83da81/report/comparison_010_nearfield.png" alt="历史COMSOL非均匀近场，精度仍待验收"></html>')
     (root/'RESULTS_REPORT.html').write_text('\n'.join(parts),encoding='utf8')
 
@@ -231,7 +246,7 @@ def main():
     for name in ['configs','solopt','tests','docs','tools']+status.get('database_directories',['database_local']):
         if not (root/name).resolve().is_relative_to(root):raise ValueError('Package directory must stay inside the project')
         files.extend(p for p in (root/name).rglob('*') if p.is_file() and not set(p.parts)&{'__pycache__','.pytest_cache'})
-    for name in ('DEVELOPMENT_LOG.md','AGENTS.md','AGENT_START_HERE.md','AGENT_PROMPT.txt','PROJECT_STATUS.json','README.md','requirements.txt','pytest.ini','run.py','setup.bat','run_full_project.bat','run_local_validation.bat','run_recursive_validation.bat','RESULTS_REPORT.md','RESULTS_REPORT.html'):
+    for name in ('DEVELOPMENT_LOG.md','AGENTS.md','AGENT_START_HERE.md','AGENT_PROMPT.txt','PROJECT_STATUS.json','README.md','requirements.txt','pytest.ini','run.py','setup.bat','run_full_project.bat','run_local_validation.bat','run_recursive_validation.bat','run_projected_validation.bat','RESULTS_REPORT.md','RESULTS_REPORT.html'):
         files.append(root/name)
     for name in status['evidence']:
         files.extend(p for p in (root/name).rglob('*') if p.is_file())

@@ -1,9 +1,9 @@
 {
   "date": "2026-12-06",
-  "software_scope": "legacy_stack_complete; recursive_axial_and_small_compressed3D_outputs_validated; full160um_projected_forward_model_pending",
+  "software_scope": "legacy_stack_complete; coefficient_only_projected3D_small_models_validated; full160um_lateral_basis_pending",
   "production_authorized": false,
   "physics_acceptance": "output_observables_small1D_and3D_calibrated; radial2p3um_self_convergence; full160um_reduced_solver_and_design_plane_pending",
-  "source_tests_passed": 298,
+  "source_tests_passed": 361,
   "database_directories": [
     "database_local"
   ],
@@ -12,7 +12,7 @@
     "new_FEM_solves_limit": 0,
     "worker_max_gb": 5.5,
     "system_reserve_min_gb": 1.5,
-    "scope": "Python-only recursive/compressed small-model pass; no COMSOL; conditional4.6um attempts capped900s each"
+    "scope": "Projected8basis Python-only serial pass;11successful smallVIE jobs,0newFEM,900s cap each; real160um onlypreflight"
   },
   "original_plan_tasks": [
     {
@@ -81,14 +81,13 @@
     "nonzero3d_uniform_0p3um_H_error": 0.0012671632675325878
   },
   "next_agent_tasks": [
-    "Read docs/RECURSIVE_VIE.md; reuse saved dense/recursive,8-rank,A/B128,4.6um and analytic160um spectrum evidence. Do not repeat completed FEM/current/depth tasks.",
-    "Use run_recursive_validation.bat with explicit local equivalence/compression/spectrum paths for zero-solve report replay, or --run-dir to hash-check resume. No-argument campaign recomputes bounded Python cases only.",
-    "Implement and verify projected/streamed axial action without physicalnz expansion; chi is z-independent and Q commutes with lateralFFT, allowing Q^H G(q) Q. Count rank workspaces and actualKrylov memory.",
-    "If scaling remains unsuitable, validate radial ring basis plus vector/angular and square-edge/corner corrections, retaining square-period globalcoupling. No scalar m0 or failed thin/K fallback.",
-    "Keep legacy Nyquist unchanged; mirror requires explicit symmetric policy. Report discretization change, exact coordinate reduction, axial truncation and XY/z refinement separately. Current prototype supports only kappa0.",
-    "Validate held-out radial codes and scales on outgoing complexE/H,350um power images,eta500/1000,reference/sampling changes and measured ranking. No rigorousbounds means no certified closepair ordering.",
-    "Only after model/output/resource checks support it, solve configs/output_baseline_160um.json and deliver firstcredible formal350um map; thenDBS screening/refinement. No real160um map or validatedfocus/FWHM exists yet.",
-    "Preserve every originalMPH,complexarray,snapshot,failed/stoppedrun and powerbalance. Original computer remains bounded; this pass0newFEM."
+    "Read docs/PROJECTED_VIE.md and PROJECT_STATUS/projected_vie_validation first. Coefficient-only RHS/GMRES/streamed residual/radiation and A/B/C equivalence are done; do not repeat completed FEM,oldinternalTM or dense/recursive diagnostics.",
+    "Replay with run_projected_validation.bat --campaign results/projected_vie_20261206_204546_9dca98de;0newVIE/FEM. Default script reruns serial bounded smallPython cases; retain guards and frozen inputs.",
+    "Current128 restart30 is fastest among tested10/20/30; coefficient states permit samephysics/sameQ/samenz lateralrefinement. Identity checks reject material,code,polarization,basis,phase-policy changes; target-only changes may reuse currents.",
+    "160um smallest even2012 stillhas14160408complexunknowns. restart+4=7.703GB beforeFFT; conservative+7=8.383GB, one fullrankXY grid1.554GB, radiuscache1.717GB. Shortrestart alone doesnotmake currentfull-grid laptopfeasible; never launch1132-bit solve frompreflight.",
+    "Next test lateral ring/vector/angular basis with squareedge/corner freedoms and squareperiod globalcoupling. Apply the reducedoperator directly/streamed instead of re-expanding allXYrankgrids; radial m0/scalar/thinK stitching remain invalid substitutes.",
+    "Validate newlateral representation firstagainst frozenA/B/C96/128 and4.6um192/256 oncomplex outgoingE/H,350um powerimage,eta500/1000 and ranking; separate basiserror fromXY/z refinement and referenceuncertainty. Keep periodic sides,zeroabsorption source andclosedbalance.",
+    "After independent output calibration and resource support, solve deterministic configs/output_baseline_160um.json thenDBS screening/refineleadingcandidates. No full160um map,formaloptimizeddesign orvalidfocus/FWHM yet. Preserve all originalMPH/complexfields/failures/snapshots."
   ],
   "evidence": [
     "results/all_20261204_225919_63a01058",
@@ -209,7 +208,13 @@
     "results/grid_vie_case_20261206_161546_eac94db2",
     "results/recursive_vie_summary_20261206_162433_ffeab2ef",
     "results/large_spectrum_20261206_162410_b13af82f",
-    "results/recursive_campaign_20261206_162432_9f3628fb"
+    "results/recursive_campaign_20261206_162432_9f3628fb",
+    "results/projected_vie_20261206_204546_9dca98de",
+    "results/projected_summary_20261206_210516_315735de",
+    "results/grid_vie_case_20261206_210519_3d337a2e",
+    "results/grid_vie_case_20261206_204339_62acb93d",
+    "results/pytest_projected_review_red",
+    "results/pytest_projected_review_green"
   ],
   "entrypoints": {
     "parameters": "python run.py configure --help",
@@ -236,7 +241,11 @@
     "render_output_report": "python -X utf8 tools/summarize_outputs.py --strip results/output_observables_20261206_140616_835bebe2 --disk results/disk_output_comparison_20261206_130107_f0a4a216 --grid results/grid_vie_outputs_20261206_140616_bc0111f2 --radial results/radial_output_comparison_20261206_140947_84428f0e --baseline results/grid_vie_case_20261206_140113_120f6526",
     "recursive_validation": "run_recursive_validation.bat [--skip-4p6] [--equivalence ... --compression ... --spectrum ...]",
     "recursive_report": "tools/summarize_recursive_vie.py",
-    "recursive_handoff": "docs/RECURSIVE_VIE.md"
+    "recursive_handoff": "docs/RECURSIVE_VIE.md",
+    "projected_validation": "run_projected_validation.bat [--campaign saved_directory] [--skip-large]",
+    "projected_evaluator": "tools/run_grid_vie.py --execution projected --basis-size 8 --material-only --mirror --nyquist-policy symmetric --gmres-restart 30",
+    "projected_initial_state": "--initial-state <same-physics current_coefficients.npz>",
+    "projected_handoff": "docs/PROJECTED_VIE.md"
   },
   "diagnostic_followup": {
     "date": "2026-12-05 Asia/Shanghai",
@@ -899,5 +908,28 @@
     "rankings_certified": false,
     "measured_rankings_match": true,
     "remaining_limit": "Current Galerkin action expands fullphysicalz;6.21GB minimum160um vector and ~55.9GB nine-vector workspace; projected/streamed action or radial+edge basis needed"
+  },
+  "projected_vie_validation": {
+    "summary_directory": "results/projected_summary_20261206_210516_315735de",
+    "campaign_directory": "results/projected_vie_20261206_204546_9dca98de",
+    "preflight_directory": "results/grid_vie_case_20261206_210519_3d337a2e",
+    "new_FEM_solves": 0,
+    "new_VIE_jobs": 11,
+    "same_grid_outgoing_max_relative": 1.294627119265148e-13,
+    "fresh_A128_speedup": 4.329426253874433,
+    "fresh_A128_expanded_wall_seconds": 203.89000000001397,
+    "fresh_A128_projected_wall_seconds": 47.094000000011874,
+    "selected_restart": 30,
+    "selected_axial_rank": 8,
+    "large_192_to256_image_relative": 0.02001738020872845,
+    "large_256_wall_seconds": 222.375,
+    "large_256_sampled_peak_bytes": 373276672,
+    "full160um_unknowns": 14160408,
+    "full160um_restart_plus4_lower_bytes": 7703261952,
+    "full160um_rank_FFT_workspace_estimate_bytes": 12435898368,
+    "full160um_structure_solved": false,
+    "formal_design_plane_available": false,
+    "rankings_certified": false,
+    "next_bottleneck": "Lateral unknowns,fullrankXY FFTworkspaces and projected-radiuscache. Do not expand ringbasis to fullXY before action; validate direct/block lateral projection."
   }
 }

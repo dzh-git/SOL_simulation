@@ -13,6 +13,8 @@ from .self_consistent import outgoing_root
 from ..propagation.observables import DownwardOrders
 from .axial_green import AxialRecurrence
 from .current_space import CurrentSpace
+from .projected_green import ProjectedResponse
+from .grid_memory import memory_layout
 
 
 def require_lossless_physics(physics):
@@ -25,7 +27,8 @@ class GridVIE:
     def __init__(self,*,period_m,wavelength_m,height_m,incident_index,substrate_index,
                  relief_index,material_fraction,z_cells=16,amplitude=1.,polarization_axis='x',
                  relative_tolerance=1e-6,max_iterations=300,axial_kernel='recursive',
-                 material_only=False,mirror=False,basis_size=None,gmres_restart=30,nyquist_policy='legacy',preconditioner='diagonal',axial_basis=None):
+                 material_only=False,mirror=False,basis_size=None,gmres_restart=30,nyquist_policy='legacy',preconditioner='diagonal',axial_basis=None,
+                 execution='expanded',frequency_block=2048,initial_coefficients=None):
         lengths=np.array([period_m,wavelength_m,height_m],float)
         indices=np.array([incident_index,substrate_index,relief_index],complex)
         fraction=np.asarray(material_fraction,float)
@@ -40,11 +43,23 @@ class GridVIE:
         if not 1e-10<=relative_tolerance<=1e-3 or not np.isfinite(amplitude) or amplitude==0:
             raise ValueError('Bounded tolerance and finite nonzero amplitude required')
         if axial_kernel not in ('dense','recursive'):raise ValueError('dense or recursive axial kernel required')
+        if execution not in ('expanded','projected'):raise ValueError('expanded or projected execution required')
+        if execution=='projected' and axial_kernel!='recursive':raise ValueError('Projected execution uses its own projected kernels, not dense reference')
+        self.execution=execution;self.frequency_block=frequency_block
         kernel_bytes=5*fraction.size*z_cells*z_cells*16 if axial_kernel=='dense' else 3*fraction.size*16
         if type(gmres_restart)!=int or not 4<=gmres_restart<=60:raise ValueError('GMRES restart4..60 required')
         space=CurrentSpace(fraction,z_cells,material_only=material_only,mirror=mirror,
             polarization_axis=polarization_axis,basis_size=basis_size,axial_basis=axial_basis)
-        estimate=kernel_bytes+space.size*16*(gmres_restart+4)+9*3*fraction.size*z_cells*16
+        self.initial_coefficients=None
+        if initial_coefficients is not None:
+            value=np.asarray(initial_coefficients,complex)
+            if execution!='projected' or value.shape!=(space.size,)or not np.isfinite(value).all():
+                raise ValueError('Valid projected initial coefficients required')
+            self.initial_coefficients=value.copy()
+        if execution=='projected':
+            self.memory_preflight=memory_layout(len(fraction),z_cells,space.rank,gmres_restart,space.points,execution,frequency_block)
+            estimate=self.memory_preflight['total_estimate_bytes']+(0 if self.initial_coefficients is None else self.initial_coefficients.nbytes)
+        else:estimate=kernel_bytes+space.size*16*(gmres_restart+4)+9*3*fraction.size*z_cells*16
         if estimate>4.4e9:raise MemoryError('Kernel/Krylov/full-grid workspace estimate exceeds bounded local budget')
         self.estimated_workspace_bytes=estimate
         self.axial_kernel=axial_kernel;self.response_calls=0;self.response_seconds=0.
@@ -71,15 +86,19 @@ class GridVIE:
         self.space=space
         self.r0=(self.na-self.ng)/(self.na+self.ng);self.t0=2*self.na/(self.na+self.ng)
         self.nyquist_mask=np.zeros_like(self.q,dtype=bool)
-        if nyquist_policy=='symmetric' and self.n%2==0:
+        if nyquist_policy=='symmetric' and self.n%2==0 and execution=='expanded':
             self.nyquist_mask[self.n//2,:]=True;self.nyquist_mask[:,self.n//2]=True
             self.nyquist_axial=AxialRecurrence(self.ba[self.nyquist_mask],self.nz,self.dz)
-        self._kernels()
+        started=time.perf_counter();self._kernels();self.kernel_build_seconds=time.perf_counter()-started
         started=time.perf_counter();self._solve(relative_tolerance,max_iterations)
         self.solve_info['seconds']=time.perf_counter()-started
-        self._outgoing()
+        started=time.perf_counter();self._outgoing()
+        self.solve_info.update(radiation_seconds=time.perf_counter()-started,kernel_build_seconds=self.kernel_build_seconds,execution=execution)
 
     def _kernels(self):
+        if self.execution=='projected':
+            self.projected=ProjectedResponse(self,self.frequency_block)
+            return
         if self.axial_kernel=='recursive':
             self.axial=AxialRecurrence(self.ba.ravel(),self.nz,self.dz)
             return
@@ -149,6 +168,7 @@ class GridVIE:
         return result
 
     def _solve(self,tol,max_iterations):
+        if self.execution=='projected':return self._solve_projected(tol,max_iterations)
         bg=self.amplitude*(np.exp(1j*self.k0*self.na*self.z)+self.r0*np.exp(-1j*self.k0*self.na*self.z))
         shape=(3,self.nz,self.n,self.n);rhs=np.zeros(shape,complex)
         rhs[0 if self.polarization_axis=='x' else 1]=self.chi*bg[:,None,None]
@@ -191,6 +211,7 @@ class GridVIE:
         its xx/yy and zz blocks onto the chosen axial basis and invert each
         distinct material fraction. Only r² blocks per fraction are retained.
         """
+        if self.execution=='projected':return self._projected_column_preconditioner()
         started=time.perf_counter();basis=self.space.basis;r=self.space.rank
         ax=AxialRecurrence(self.ba.ravel(),self.nz,self.dz)
         b=self.ba.reshape(-1,1);bg=self.bg.reshape(-1,1);q=self.q.reshape(-1,1);ea,eg=self.na**2,self.ng**2
@@ -218,6 +239,7 @@ class GridVIE:
         return apply
 
     def _outgoing(self):
+        if self.execution=='projected':return self._outgoing_projected()
         # Integrated currents in TE/TM basis at interface / top reference.
         pf=np.fft.fft2(self.P,axes=(-2,-1))/(self.n*self.n)
         pp=self.ux*pf[0]+self.uy*pf[1];ps=-self.uy*pf[0]+self.ux*pf[1];pz=pf[2]
@@ -230,6 +252,10 @@ class GridVIE:
         rs=(b-bg)/(b+bg);rp=(ea*bg-eg*b)/(ea*bg+eg*b)
         us=-1j*self.k0**2/(2*b)*np.sum((wu+rs*wr)*ps,axis=0)
         up=-1j/(2*ea)*np.sum(wu*(b*pp-self.q*pz)+rp*wr*(b*pp+self.q*pz),axis=0)
+        return self._store_radiation(ts,tp,us,up)
+
+    def _store_radiation(self,ts,tp,us,up):
+        b,bg=self.ba,self.bg
         tx=self.ux*tp-self.uy*ts;ty=self.uy*tp+self.ux*ts
         rx=self.ux*up-self.uy*us;ry=self.uy*up+self.ux*us
         index=0 if self.polarization_axis=='x' else 1
@@ -248,6 +274,96 @@ class GridVIE:
         self.power={'R':reflected,'T':transmitted,'closed_balance':reflected+transmitted-1,
             'incident_power_W':pin,'side_flux':0.,'side_flux_source':'Exact periodic pair cancellation',
             'absorption':0.,'absorption_source':'Configured lossless materials, analytic zero'}
+
+    def _coefficient_response(self,coefficients):
+        started=time.perf_counter();result=self.projected.apply(coefficients)
+        self.response_calls+=1;self.response_seconds+=time.perf_counter()-started
+        return result
+
+    def _solve_projected(self,tol,max_iterations):
+        bg=self.amplitude*(np.exp(1j*self.k0*self.na*self.z)+self.r0*np.exp(-1j*self.k0*self.na*self.z))
+        local=self.chi[:self.space.width,:self.space.width][self.space.mask]
+        rhs=np.zeros((3,self.space.rank,self.space.points),complex)
+        pol=0 if self.polarization_axis=='x'else 1
+        rhs[pol]=(self.space.basis.conj().T@bg)[:,None]*local
+        flat=rhs.ravel();history=[];action_seconds=0.;action_calls=0
+        def action(v):
+            nonlocal action_seconds,action_calls
+            started=time.perf_counter();coeff=self.space.expand_coefficients(v)
+            result=v-self.space.restrict_coefficients(self.chi*self._coefficient_response(coeff))
+            action_seconds+=time.perf_counter()-started;action_calls+=1
+            return result
+        op=LinearOperator((flat.size,flat.size),matvec=action,dtype=complex)
+        diagonal=self.space.diagonal(self.chi,self.na**2)
+        pre_action=self._column_preconditioner()if self.preconditioner_kind=='column'else lambda v:v/diagonal
+        pre=LinearOperator(op.shape,matvec=pre_action,dtype=complex)
+        started=time.perf_counter()
+        if np.linalg.norm(flat)==0:solution=np.zeros_like(flat);info=0
+        else:solution,info=gmres(op,flat,M=pre,x0=self.initial_coefficients,rtol=tol,atol=0,restart=self.gmres_restart,
+            maxiter=max(1,int(np.ceil(max_iterations/self.gmres_restart))),callback=history.append,callback_type='pr_norm')
+        iteration_seconds=time.perf_counter()-started
+        residual=float(np.linalg.norm(action(solution)-flat)/max(np.linalg.norm(flat),1e-300))
+        self.coefficients=solution
+        started=time.perf_counter();coeff=self.space.expand_coefficients(solution)
+        fourier=np.fft.fft2(coeff,axes=(-2,-1));numerator=denominator=0.
+        for layer in range(self.nz):
+            current=np.einsum('r,cryx->cyx',self.space.basis[layer],coeff)
+            error=current-self.chi*self.projected.layer(fourier,layer)
+            source=self.chi*bg[layer];error[pol]-=source
+            numerator+=float(np.vdot(error,error).real);denominator+=float(np.vdot(source,source).real)
+        full_residual=float(np.sqrt(numerator/max(denominator,1e-300)))
+        diagnostic_seconds=time.perf_counter()-started
+        self.solve_info={'converged':bool(info==0 and residual<10*tol),'relative_residual':residual,
+            'iterations':len(history),'gmres_info':int(info),'residual_history':[float(v)for v in history],
+            'reference_fields_used':False,'unknowns':int(flat.size),'source':'Independent3D projected-layered-VIE prototype',
+            'discretization':'Same lateral collocation and axial Galerkin basis; no physicalz current expansion',
+            'structure_model_validated':False,'production_authorized':False,'axial_kernel':'projected',
+            'response_calls':self.response_calls,'response_seconds':self.response_seconds,
+            'mean_response_seconds':self.response_seconds/max(self.response_calls,1),
+            'action_calls':action_calls,'mean_action_seconds':action_seconds/max(action_calls,1),
+            'iteration_seconds':iteration_seconds,'full_residual_seconds':diagnostic_seconds,
+            'axial_kernel_storage_bytes':self.projected.storage_bytes,'unique_radius_count':len(self.projected.axial.b),
+            'full_equation_relative_residual':full_residual,'full_grid_unknowns':3*self.nz*self.n*self.n,
+            'material_only':self.space.material_only,'mirror':self.space.mirror,'axial_basis_size':self.space.rank,
+            'gmres_restart':self.gmres_restart,'unknown_vector_bytes':int(flat.nbytes),'nyquist_policy':self.nyquist_policy,
+            'preconditioner':self.preconditioner_kind,'preconditioner_build_seconds':self.preconditioner_build_seconds,
+            'estimated_workspace_bytes':self.estimated_workspace_bytes,'physical_current_expanded':False}
+        if not self.solve_info['converged']:raise RuntimeError(f'GridVIE GMRES did not converge: {info},residual={residual:g}')
+
+    def _projected_column_preconditioner(self):
+        started=time.perf_counter();r=self.space.rank
+        weights=np.bincount(self.projected.lookup)/self.n**2
+        gt,gp,_,_,gz=self.projected.axial.operators
+        xx=np.einsum('m,mij->ij',weights,(gt+gp)/2)
+        zz=np.einsum('m,mij->ij',weights,gz)-np.eye(r)/self.na**2
+        local=self.chi[:self.space.width,:self.space.width][self.space.mask];groups=[];eye=np.eye(r)
+        for value in np.unique(local):groups.append((local==value,np.linalg.inv(eye-value*xx),np.linalg.inv(eye-value*zz)))
+        self.preconditioner_build_seconds=time.perf_counter()-started
+        def apply(vector):
+            v=vector.reshape(3,r,self.space.points);out=np.empty_like(v)
+            for selected,ix,iz in groups:
+                for component in(0,1):out[component][:,selected]=ix@v[component][:,selected]
+                out[2][:,selected]=iz@v[2][:,selected]
+            return out.ravel()
+        return apply
+
+    def _outgoing_projected(self):
+        coeff=self.space.expand_coefficients(self.coefficients)
+        pf=np.fft.fft2(coeff,axes=(-2,-1)).reshape(3,self.space.rank,-1).transpose(0,2,1)/self.n**2
+        result=np.empty((4,self.n*self.n),complex);ea,eg=self.na**2,self.ng**2
+        for start in range(0,self.n*self.n,self.frequency_block):
+            sl=slice(start,start+self.frequency_block);ids=self.projected.lookup[sl]
+            b=self.ba.ravel()[sl];bg=self.bg.ravel()[sl];q=self.q.ravel()[sl]
+            x=self.ux.ravel()[sl,None];y=self.uy.ravel()[sl,None]
+            pp=x*pf[0,sl]+y*pf[1,sl];ps=-y*pf[0,sl]+x*pf[1,sl];pz=pf[2,sl]
+            wd,wu,wr=self.projected.radiation[:,ids]
+            dot=lambda weights,value:np.sum(weights*value,axis=-1)
+            rs=(b-bg)/(b+bg);rp=(ea*bg-eg*b)/(ea*bg+eg*b)
+            result[0,sl]=-1j*self.k0**2/(b+bg)*dot(wd,ps)
+            result[1,sl]=-1j*bg/(ea*bg+eg*b)*dot(wd,b[:,None]*pp+q[:,None]*pz)
+            result[2,sl]=-1j*self.k0**2/(2*b)*dot(wu+rs[:,None]*wr,ps)
+            result[3,sl]=-1j/(2*ea)*(dot(wu,b[:,None]*pp-q[:,None]*pz)+rp*dot(wr,b[:,None]*pp+q[:,None]*pz))
+        return self._store_radiation(*(v.reshape(self.n,self.n)for v in result))
 
     def _complete(self,ex,ey,beta,direction):
         ez=-direction*(self.qx*ex+self.qy*ey)/beta

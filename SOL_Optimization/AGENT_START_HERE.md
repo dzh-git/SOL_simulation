@@ -1,5 +1,14 @@
 # 另一台电脑的 agent 从这里开始
 
+最新直接投影阶段（优先于下文历史）：先读docs/PROJECTED_VIE.md和PROJECT_STATUS/projected_vie_validation。本轮0新增FEM，整个RHS/GMRES/流式完整残差/出射积分已在8基坐标实现。A/B/C同网格复谱差<=1.295e-13，新鲜A128/restart30为203.89→47.094秒（4.329倍），峰值308.63→184.35MB；4.6μm256已用192初值收敛，222.375秒/373.28MB，192→256图变化2.001738%。不要重复已完成的投影核、圆盘FEM、旧内部电流或4.6μm超时任务。
+
+先校验包、pytest，用run_projected_validation.bat --campaign results/projected_vie_20261206_204546_9dca98de重绘，0新求解。无参数会重新跑小基准。单模型用tools/run_grid_vie.py显式--execution projected --basis-size 8 --material-only --mirror --nyquist-policy symmetric --gmres-restart 30；同物理/samenz/Q横向加密可--initial-state旧current_coefficients.npz，改物理或Q会拒绝。当前κ=0限定。
+
+接下来应实现并验证横向环带矢量/角向基及方边/角部自由度，保留方形周期的全局耦合；从作用到出射均直接投影/分块，不能只减少Krylov却再次展开全XYrank网格。用已保存A/B/C96/128与4.6μm192/256检查出射复E/H、350μm图、eta500/1000、独立基/网格误差与成本。2012²/1132位当前仍有14160408复未知量，restart+4=7.703GB、保守+7=8.383GB，另有FFT与1.717GB缓存；短重启本身不足以支持本机160μm。资源/输出校准前不启动真实1132位或正式优化，不用旧K拼接、薄屏或m0代替。正式350μm图/焦点/FWHM仍没有。
+
+保留全部原MPH、复场、系数、失败与配置。默认仍只有限Python；本轮0新增FEM，5.5GB峰值/至少1.5GB系统可用、单任务串行。下文为历史阶段，冲突时本段与最新用户范围优先。
+
+
 ## 当前接手顺序：复用递推与8基，解决完整工作区
 
 先读 docs/RECURSIVE_VIE.md 与 PROJECT_STATUS.json/recursive_vie_validation。本轮0新增FEM：同网格递推等价；材料裁剪/镜像/轴向基已分开测；8基在A/B/C图上的变化<0.000514%，2.3μm A/B96→128图变化1.509%/1.792%。4.6μm实测及解析160μm谱CZT验证由独立目录保存，完成/停止见报告，不要重复完成的工况。解析谱不是器件数据。
